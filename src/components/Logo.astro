@@ -1,0 +1,34 @@
+---
+/**
+ * Logo inline (para poder animar sus capas).
+ * Cada SVG trae 3 <path> en este orden: corona, "THREE QUEENS" y "Calzados".
+ * Les agregamos las clases logo-crown, logo-wordmark y logo-script.
+ */
+import logoLight from '../assets/brand/logo-light.svg?raw';
+import logoDark from '../assets/brand/logo-dark.svg?raw';
+
+interface Props {
+  variant?: 'light' | 'dark';
+  class?: string;
+  /** true si va al lado de un texto que ya dice el nombre (evita repetirlo al lector de pantalla) */
+  decorative?: boolean;
+}
+
+const { variant = 'light', class: className = '', decorative = false } = Astro.props;
+
+const layers = ['logo-crown', 'logo-wordmark', 'logo-script'];
+let i = 0;
+const raw = variant === 'dark' ? logoDark : logoLight;
+
+let svg = raw
+  .replace(/<path /g, () => `<path class="${layers[i++] ?? ''}" `)
+  .replace(/<title>[^<]*<\/title>/, '');
+
+svg = decorative
+  ? svg.replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true" focusable="false"')
+  : svg.replace(/<svg /, '<svg focusable="false" ');
+
+svg = svg.replace(/<svg /, `<svg class="logo ${className}" `);
+---
+
+<Fragment set:html={svg} />

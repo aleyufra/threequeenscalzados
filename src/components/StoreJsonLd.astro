@@ -1,0 +1,58 @@
+---
+/**
+ * JSON-LD ShoeStore del negocio (va en el inicio).
+ * El horario estructurado está escrito acá: si cambia el horario en el CMS, actualizalo también.
+ */
+import { getSitio } from '../lib/data';
+import { SITE_NAME } from '../lib/constants';
+
+const sitio = await getSitio();
+const site = Astro.site!;
+const redes = [sitio.facebook, sitio.instagram].filter((u) => u && !u.includes('PENDIENTE'));
+
+// "5493888560158" → "+54 9 388 856-0158"
+const telefono = `+${sitio.whatsapp.slice(0, 2)} ${sitio.whatsapp.slice(2, 3)} ${sitio.whatsappVisible}`;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ShoeStore',
+  '@id': new URL('/#negocio', site).href,
+  name: SITE_NAME,
+  description:
+    'Calzado para toda la familia en Palpalá, Jujuy: zapatillas, zapatos, botas, borcegos y sandalias. Modelos alternativos con precio publicado y pago al recibir.',
+  url: site.href,
+  logo: new URL('/apple-touch-icon.png', site).href,
+  image: new URL('/og-default.png', site).href,
+  telephone: telefono,
+  priceRange: '$15.000 - $75.000',
+  currenciesAccepted: 'ARS',
+  paymentAccepted: 'Efectivo, transferencia, Mercado Pago',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Palpalá',
+    addressRegion: 'Jujuy',
+    addressCountry: 'AR',
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Palpalá' },
+    { '@type': 'Place', name: 'General Savio, Palpalá, Jujuy' },
+  ],
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '18:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '09:00',
+      closes: '13:00',
+    },
+  ],
+  ...(redes.length ? { sameAs: redes } : {}),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

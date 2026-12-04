@@ -1,0 +1,116 @@
+---
+const preguntas = [
+  {
+    p: '¿Son originales?',
+    r: 'No. Son modelos alternativos y lo aclaramos siempre. Por eso el precio es más bajo que el de una marca en un local.',
+  },
+  {
+    p: '¿Tengo que pagar algo por adelantado?',
+    r: 'No. Pagás cuando tenés el par en la mano y lo revisaste.',
+  },
+  {
+    p: '¿Cómo puedo pagar?',
+    r: 'Transferencia, Mercado Pago o efectivo, al momento de recibirlo. Por ahora no trabajamos con cuotas.',
+  },
+  {
+    p: '¿Dónde entregan?',
+    r: 'En el barrio General Savio y en puntos de encuentro de Palpalá. También podés retirar en Gral. Savio y probártelos.',
+  },
+  { p: '¿Puedo cambiar el talle?', r: 'Sí. El cambio de talle se hace en Gral. Savio.' },
+  {
+    p: '¿Y si el par viene con una falla?',
+    r: 'Lo revisás en la entrega, antes de pagar. Si algo no te convence, no lo comprás. Una vez pagado no hacemos cambios por daños.',
+  },
+  { p: '¿Qué días atienden?', r: 'Lunes a viernes de 9 a 18 y sábados de 9 a 13.' },
+  {
+    p: '¿No sabés tu talle?',
+    r: 'Mirá la tabla de talles o escribinos con cuánto mide tu pie en centímetros.',
+    talles: true,
+  },
+];
+
+// JSON-LD FAQPage: ayuda a que Google muestre las respuestas
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map((q) => ({
+    '@type': 'Question',
+    name: q.p,
+    acceptedAnswer: { '@type': 'Answer', text: q.r },
+  })),
+};
+---
+
+<section
+  id="preguntas"
+  aria-labelledby="preguntas-titulo"
+  class="scroll-mt-20 border-t border-line"
+>
+  <div class="container-page grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-12 lg:py-32">
+    <h2 id="preguntas-titulo" class="text-section font-semibold lg:col-span-4">
+      Preguntas frecuentes
+    </h2>
+    <div class="border-t border-line lg:col-span-8">
+      {preguntas.map((q) => (
+        <details class="faq group border-b border-line">
+          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-medium select-none [&::-webkit-details-marker]:hidden">
+            {q.p}
+            <span class="relative size-4 shrink-0" aria-hidden="true">
+              <span class="absolute top-1/2 left-0 h-px w-4 -translate-y-1/2 bg-ink" />
+              <span class="faq-vertical absolute top-0 left-1/2 h-4 w-px -translate-x-1/2 bg-ink" />
+            </span>
+          </summary>
+          <div class="pb-6">
+            <p class="max-w-[60ch] text-[15px] text-muted">
+              {q.r}
+              {q.talles && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    data-open-dialog="guia-talles"
+                    aria-haspopup="dialog"
+                    class="text-ink underline underline-offset-4"
+                  >
+                    Ver tabla de talles
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+</section>
+
+<style>
+  /* Ícono +/−: la línea vertical se pliega al abrir */
+  .faq-vertical {
+    transition: transform 200ms var(--ease-out-strong);
+  }
+  .faq[open] .faq-vertical {
+    transform: translateX(-50%) scaleY(0);
+  }
+
+  /* Apertura suave (navegadores con ::details-content); el resto abre al instante */
+  @supports selector(::details-content) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      block-size: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        block-size 250ms var(--ease-out-strong),
+        opacity 200ms ease,
+        content-visibility 250ms allow-discrete;
+    }
+    .faq[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+</style>

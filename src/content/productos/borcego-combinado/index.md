@@ -1,0 +1,30 @@
+---
+nombre: Borcego Combinado
+categoria: borcegos
+publico:
+  - mujer
+precio: 63000
+descuento: 0
+talles:
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
+colores:
+  - nombre: Beige
+    hex: '#D8C3A5'
+    fotos:
+      - beige-1.jpg
+      - beige-2.jpg
+material: Cuero sintético combinado.
+destacado: false
+nuevo: false
+fecha: 2026-11-03
+borrador: false
+---
+
+Descripción pendiente.
+
+Modelo alternativo, no original.

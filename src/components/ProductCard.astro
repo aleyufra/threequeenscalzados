@@ -1,0 +1,152 @@
+---
+/**
+ * Card compacta de producto (5 por fila en desktop). Toda la card es un link al detalle.
+ * Lleva data-* con lo que necesita el filtrado del catálogo.
+ */
+import { Picture } from 'astro:assets';
+import type { Producto } from '../lib/data';
+import { resumenProducto } from '../lib/data';
+import { formatPrecio, rangoDePrecio } from '../lib/price';
+import { PUBLICO_LABEL, IMG_FORMATS, IMG_FALLBACK, IMG_W_CARD } from '../lib/constants';
+
+interface Props {
+  producto: Producto;
+  /** true para las primeras cards visibles (carga inmediata, mejora el LCP) */
+  priority?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { producto, priority = false, headingLevel: Heading = 'h3' } = Astro.props;
+const { data } = producto;
+const r = resumenProducto(producto);
+const color = data.colores[0]!;
+const foto1 = color.fotos[0]!;
+const foto2 = color.fotos[1];
+const extraColores = Math.max(0, r.colores.length - 4);
+// La línea de categoría tiene que entrar en ~200px: "Zapatillas · Mujer", "· Mujer +1"
+// o "· Toda la familia" cuando son los tres públicos. El lector de pantalla lee la lista completa.
+const publicoCorto =
+  data.publico.length >= 3
+    ? 'Toda la familia'
+    : data.publico.length === 2
+      ? `${PUBLICO_LABEL[data.publico[0]!]} +1`
+      : PUBLICO_LABEL[data.publico[0]!];
+
+const sizes = '(min-width: 1280px) 220px, (min-width: 1024px) 22vw, (min-width: 768px) 30vw, 48vw';
+const pictureProps = {
+  formats: [...IMG_FORMATS],
+  fallbackFormat: IMG_FALLBACK,
+  widths: IMG_W_CARD,
+  sizes,
+};
+---
+
+<li
+  class="product-card"
+  data-id={producto.id}
+  data-categoria={data.categoria}
+  data-publico={data.publico.join(' ')}
+  data-talles={data.talles.join(' ')}
+  data-colores={r.colores.map((c) => c.slug).join(' ')}
+  data-precio={r.precioFinal}
+  data-rango={rangoDePrecio(r.precioFinal)}
+  data-descuento={data.descuento}
+  data-fecha={data.fecha.getTime()}
+>
+  <a href={r.url} class="group block rounded-xs">
+    <div
+      class="relative aspect-square overflow-hidden rounded-xs border border-line bg-white transition-colors duration-200 group-hover:border-ink/25"
+      transition:name={`producto-${producto.id}`}
+    >
+      <Picture
+        src={foto1}
+        alt={`${data.nombre}, color ${color.nombre.toLowerCase()}`}
+        {...pictureProps}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        pictureAttributes={{ class: 'absolute inset-0' }}
+        class="card-img size-full object-contain"
+      />
+      {foto2 && (
+        <Picture
+          src={foto2}
+          alt=""
+          {...pictureProps}
+          loading="lazy"
+          pictureAttributes={{ class: 'card-img-alt absolute inset-0', 'aria-hidden': 'true' }}
+          class="card-img size-full object-contain"
+        />
+      )}
+      {(data.descuento > 0 || data.nuevo) && (
+        <div class="absolute top-2 left-2 flex gap-1">
+          {data.descuento > 0 && (
+            <span class="tabular rounded-xs border border-line bg-white px-1.5 py-0.5 text-[11px] font-semibold text-violeta-700">
+              -{data.descuento}%
+            </span>
+          )}
+          {data.nuevo && (
+            <span class="rounded-xs border border-line bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink">
+              Nuevo
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div class="mt-3 grid gap-1">
+      <p class="label-caps relative truncate text-muted">
+        <span aria-hidden="true">
+          {r.categoriaLabel} · {publicoCorto}
+        </span>
+        <span class="sr-only">
+          {r.categoriaLabel} para {r.publicoLabel.toLowerCase()}
+        </span>
+      </p>
+      <Heading class="truncate font-sans text-[15px] leading-snug font-medium tracking-normal">
+        {data.nombre}
+      </Heading>
+      <p class="tabular flex items-baseline gap-2">
+        <span class="text-[15px] font-semibold text-ink">
+          <span class="sr-only">Precio: </span>
+          {formatPrecio(r.precioFinal)}
+        </span>
+        {data.descuento > 0 && (
+          <s class="text-[13px] text-muted">
+            <span class="sr-only">Antes: </span>
+            {formatPrecio(data.precio)}
+          </s>
+        )}
+      </p>
+      <p class="sr-only">Colores: {r.colores.map((c) => c.nombre).join(', ')}</p>
+      <div class="mt-1 flex items-center gap-1.5" aria-hidden="true">
+        {r.colores.slice(0, 4).map((c) => (
+          <span
+            class="size-2.5 rounded-xs border border-ink/15"
+            style={`background-color: ${c.hex}`}
+          />
+        ))}
+        {extraColores > 0 && (
+          <span class="tabular text-[11px] leading-none text-muted">+{extraColores}</span>
+        )}
+      </div>
+    </div>
+  </a>
+</li>
+
+<style is:global>
+  .product-card .card-img {
+    transition: transform 400ms var(--ease-out-strong);
+  }
+  .product-card .card-img-alt {
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .product-card a:hover .card-img {
+      transform: scale(1.02);
+    }
+    .product-card a:hover .card-img-alt {
+      opacity: 1;
+    }
+  }
+</style>

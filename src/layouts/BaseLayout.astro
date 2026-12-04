@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SizeGuide from '../components/SizeGuide.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Ruta absoluta o URL de la imagen Open Graph (1200×630) */
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'product';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = '/og-default.png',
+  imageAlt = 'Logo de Three Queens Calzados',
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+// Con build.format 'file' el pathname trae ".html" ("/catalogo.html", "/index.html"): lo limpiamos
+const ruta = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonical = new URL(ruta, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      // Estado inicial "oculto" de animaciones solo si hay JS
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () =>
+        document.documentElement.classList.add('js'),
+      );
+    </script>
+    <script is:inline>
+      // Google Consent Mode v2: todo denegado por defecto. Esto no carga nada de Google;
+      // gtag.js recién se descarga si la persona acepta (src/scripts/analytics.ts).
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
+    <!-- Solo se precarga Geist (texto y UI). Urbanist (títulos) carga con font-display: swap
+         para no competir con la foto del hero, que es el LCP del inicio. -->
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Three Queens Calzados" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <slot name="head" />
+    <ClientRouter />
+  </head>
+  <body class="bg-bg text-ink">
+    <a
+      href="#contenido"
+      class="sr-only z-100 rounded-sm bg-ink px-4 py-3 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Saltar al contenido
+    </a>
+    <Header />
+    <main id="contenido" class="flex-1 focus:outline-none" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <SizeGuide />
+    <CartDrawer />
+    <CookieBanner />
+    <script>
+      import { initUI } from '../scripts/ui';
+      import { initCartUI } from '../scripts/cart-ui';
+      initUI();
+      initCartUI();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import FilterGroups from '../../components/catalogo/FilterGroups.astro';
+import Icon from '../../components/Icon.astro';
+import { getProductos, contarPorCategoria, coloresDisponibles } from '../../lib/data';
+import { CATEGORIAS, CATEGORIA_LABEL } from '../../lib/constants';
+
+const productos = await getProductos();
+const conteo = contarPorCategoria(productos);
+const colores = coloresDisponibles(productos);
+
+const tabs = [
+  { id: '', label: 'Todos', count: productos.length, href: '/catalogo' },
+  ...CATEGORIAS.map((c) => ({
+    id: c,
+    label: CATEGORIA_LABEL[c],
+    count: conteo[c],
+    href: `/catalogo?categoria=${c}`,
+  })),
+];
+
+const ORDENES = [
+  { id: 'novedades', label: 'Novedades' },
+  { id: 'precio-asc', label: 'Menor precio' },
+  { id: 'precio-desc', label: 'Mayor precio' },
+  { id: 'descuento', label: 'Mayor descuento' },
+];
+---
+
+<BaseLayout
+  title="Catálogo de calzado | Three Queens Calzados"
+  description={`Zapatillas, zapatos, botas, borcegos y sandalias del 34 al 44 en Palpalá, Jujuy. ${productos.length} modelos con precio publicado y pago al recibir.`}
+>
+  <div class="container-page pt-8 pb-20 md:pt-12 lg:pb-28" data-catalogo>
+    <!-- Encabezado -->
+    <header class="grid gap-5 border-b border-line pb-6 md:grid-cols-[minmax(0,280px)_1fr] md:items-end md:gap-10">
+      <p class="order-2 max-w-[280px] text-sm text-muted md:order-1">
+        Zapatillas, zapatos, botas, borcegos y sandalias del 34 al 44. Precio publicado en cada
+        modelo y pago al recibir.
+      </p>
+      <h1 class="order-1 text-display font-bold md:order-2 md:text-right">
+        Encontrá tu calzado ideal
+      </h1>
+    </header>
+
+    <!-- Barra de controles -->
+    <div class="flex items-center justify-between gap-3 py-4 lg:justify-end">
+      <button
+        type="button"
+        class="btn btn-secondary min-h-11 shrink-0 px-4 lg:hidden"
+        data-open-dialog="filtros-mobile"
+        aria-haspopup="dialog"
+      >
+        <Icon name="sliders" size={18} />
+        Filtros<span class="tabular" data-filtros-count></span>
+      </button>
+      <button
+        type="button"
+        class="hidden min-h-11 items-center gap-2 px-2 text-[15px] font-medium text-ink transition-colors duration-150 hover:text-brand lg:inline-flex"
+        data-toggle-filtros
+        aria-controls="filtros-lateral"
+        aria-expanded="true"
+      >
+        <Icon name="sliders" size={18} />
+        <span data-toggle-label>Ocultar filtros</span>
+      </button>
+      <div class="relative flex min-h-11 min-w-0 flex-1 items-center rounded-sm bg-ink text-white sm:flex-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+        <label
+          for="orden"
+          class="pointer-events-none shrink-0 pl-4 text-sm text-white/75 sm:text-[15px]"
+        >
+          Ordenar:
+        </label>
+        <select
+          id="orden"
+          data-orden
+          class="min-h-11 w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2 pr-10 pl-1.5 text-sm sm:text-[15px] font-medium text-white outline-none"
+        >
+          {ORDENES.map((o) => (
+            <option value={o.id} class="bg-white text-ink">
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Icon
+          name="chevron-down"
+          size={18}
+          class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-white"
+        />
+      </div>
+    </div>
+
+    <!-- Pestañas de categoría -->
+    <nav aria-label="Categorías" class="-mx-4 border-b border-line md:mx-0">
+      <ul class="flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 [scrollbar-width:none] md:gap-8 md:px-0 [&::-webkit-scrollbar]:hidden">
+        {tabs.map((t) => (
+          <li class="shrink-0 snap-start">
+            <a
+              href={t.href}
+              data-tab={t.id}
+              aria-current={t.id === '' ? 'page' : undefined}
+              class="-mb-px flex min-h-12 items-center border-b-2 border-transparent text-[15px] whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink aria-[current=page]:border-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+            >
+              {t.label}
+              <sup class="tabular ml-0.5 text-[11px]">{t.count}</sup>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]" data-catalogo-layout>
+      <!-- Barra lateral (desktop) -->
+      <aside id="filtros-lateral" aria-label="Filtros" class="hidden lg:block" data-sidebar>
+        <div class="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto pr-4 pb-6">
+          <button type="button" data-limpiar class="btn btn-secondary mb-2 w-full">
+            Limpiar filtros
+          </button>
+          <FilterGroups prefix="d" colores={colores} />
+        </div>
+      </aside>
+
+      <section aria-labelledby="resultados-titulo" class="min-w-0">
+        <h2 id="resultados-titulo" class="sr-only">
+          Modelos
+        </h2>
+        <div class="mb-5 flex flex-wrap items-center gap-2">
+          <p class="tabular mr-2 text-sm text-muted" aria-live="polite" data-resultados>
+            {productos.length} modelos
+          </p>
+          <ul class="flex flex-wrap gap-2" data-chips aria-label="Filtros activos"></ul>
+        </div>
+
+        <ul
+          class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          data-grid
+        >
+          {productos.map((p, i) => (
+            <ProductCard producto={p} priority={i < 4} />
+          ))}
+        </ul>
+
+        <div class="mt-10 text-center" data-mas hidden>
+          <button type="button" class="btn btn-secondary" data-ver-mas>Ver más</button>
+          <p class="tabular mt-3 text-sm text-muted" data-mas-info></p>
+        </div>
+
+        <div class="hidden py-20 text-center" data-vacio>
+          <p class="font-display text-2xl font-semibold">No hay modelos con esos filtros.</p>
+          <button type="button" data-limpiar class="btn btn-primary mt-6">
+            Limpiar filtros
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Filtros mobile: panel desde abajo -->
+  <dialog
+    id="filtros-mobile"
+    class="tq-dialog tq-modal lg:hidden"
+    aria-labelledby="filtros-mobile-titulo"
+  >
+    <div class="flex max-h-[inherit] flex-col">
+      <div class="flex shrink-0 items-center justify-between border-b border-line py-3 pr-2 pl-5">
+        <h2 id="filtros-mobile-titulo" class="text-2xl font-semibold">
+          Filtros
+        </h2>
+        <button
+          type="button"
+          data-limpiar
+          class="ml-auto inline-flex min-h-11 items-center px-3 text-[15px] font-medium text-ink underline underline-offset-4 transition-colors duration-150 hover:text-brand"
+        >
+          Limpiar filtros
+        </button>
+        <button
+          type="button"
+          data-close-dialog
+          class="inline-flex size-11 items-center justify-center rounded-sm"
+          aria-label="Cerrar filtros"
+        >
+          <Icon name="x" size={22} />
+        </button>
+      </div>
+      <div class="overflow-y-auto overscroll-contain px-5">
+        <FilterGroups prefix="m" colores={colores} />
+      </div>
+      <div class="grid shrink-0 border-t border-line px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <button type="button" data-close-dialog class="btn btn-primary tabular" data-ver-modelos>
+          Ver {productos.length} modelos
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import { initCatalogo } from '../../scripts/catalogo';
+    document.addEventListener('astro:page-load', initCatalogo);
+  </script>
+</BaseLayout>

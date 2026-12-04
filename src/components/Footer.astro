@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getSitio, whatsappUrl } from '../lib/data';
+import { CATEGORIAS, CATEGORIA_LABEL } from '../lib/constants';
+
+const sitio = await getSitio();
+const anio = new Date().getFullYear();
+// "Lunes a viernes de 9 a 18 · Sábados de 9 a 13" → una línea por tramo
+const horario = sitio.horario.split(/\s*·\s*/);
+const waHref = whatsappUrl(sitio.whatsapp, '¡Hola! Te escribo desde la web.');
+
+const titulo = 'mb-4 text-[15px] font-semibold text-white';
+const link =
+  'inline-flex min-h-10 items-center text-[15px] text-white/75 md:min-h-8 transition-colors duration-150 hover:text-white';
+---
+
+<footer class="bg-ink-950 text-white">
+  <div class="container-page grid gap-10 pt-14 pb-10 md:pt-20 lg:grid-cols-[1.3fr_2fr] lg:gap-16">
+    <div class="grid content-start gap-4">
+      <a href="/" class="inline-flex w-fit" aria-label="Three Queens Calzados, ir al inicio">
+        <Logo variant="dark" decorative class="h-24 w-auto" />
+      </a>
+      <p class="max-w-[30ch] text-[15px] text-white/75">
+        Calzado para toda la familia en Palpalá, Jujuy.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1fr_1fr_1.3fr_auto]">
+      <nav aria-labelledby="footer-catalogo">
+        <h2 id="footer-catalogo" class={titulo}>
+          Catálogo
+        </h2>
+        <ul class="grid gap-1">
+          {CATEGORIAS.map((c) => (
+            <li>
+              <a href={`/catalogo?categoria=${c}`} class={link}>
+                {CATEGORIA_LABEL[c]}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/catalogo" class={link}>
+              Ver todo
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-ayuda">
+        <h2 id="footer-ayuda" class={titulo}>
+          Ayuda
+        </h2>
+        <ul class="grid gap-1">
+          <li>
+            <button
+              type="button"
+              data-open-dialog="guia-talles"
+              aria-haspopup="dialog"
+              class={link}
+            >
+              Guía de talles
+            </button>
+          </li>
+          <li>
+            <a href="/#preguntas" class={link}>
+              Preguntas frecuentes
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="col-span-2 md:col-span-1">
+        <h2 class={titulo}>Contacto</h2>
+        <ul class="grid gap-2 text-[15px] text-white/75">
+          <li>
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener"
+              data-wa-origen="footer"
+              class="tabular inline-flex min-h-8 items-center gap-2 whitespace-nowrap text-white transition-colors duration-150 hover:text-white/80"
+            >
+              <Icon name="whatsapp" size={16} />
+              WhatsApp {sitio.whatsappVisible}
+            </a>
+          </li>
+          <li class="tabular">
+            {horario.map((linea) => (
+              <span class="block">{linea}</span>
+            ))}
+          </li>
+          <li>Gral. Savio, Palpalá, Jujuy</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class={titulo}>Redes</h2>
+        <ul class="flex gap-2">
+          <li>
+            <a
+              href={sitio.facebook}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex size-11 items-center justify-center rounded-sm border border-white/25 transition-colors duration-150 hover:border-white"
+              aria-label="Facebook de Three Queens Calzados"
+            >
+              <Icon name="facebook" size={20} />
+            </a>
+          </li>
+          <li>
+            <a
+              href={sitio.instagram}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex size-11 items-center justify-center rounded-sm border border-white/25 transition-colors duration-150 hover:border-white"
+              aria-label="Instagram de Three Queens Calzados"
+            >
+              <Icon name="instagram" size={20} />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/15">
+    <div class="container-page flex flex-col gap-4 py-6 text-[13px] text-white/75 lg:flex-row lg:items-center lg:justify-between">
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <li>© {anio} Three Queens Calzados</li>
+        <li>
+          <a
+            href="/privacidad"
+            class="inline-flex min-h-10 items-center hover:text-white lg:min-h-8"
+          >
+            Política de privacidad
+          </a>
+        </li>
+        <li>
+          <a href="/cookies" class="inline-flex min-h-10 items-center hover:text-white lg:min-h-8">
+            Política de cookies
+          </a>
+        </li>
+      </ul>
+      <p class="max-w-[60ch] lg:text-right">
+        Vendemos modelos alternativos. No comercializamos productos originales de ninguna marca.
+      </p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import pie from '../assets/talles/pie.png';
+import { getSitio, getTablaTalles, whatsappUrl } from '../lib/data';
+import { formatDecimal } from '../lib/text';
+
+const sitio = await getSitio();
+const tabla = await getTablaTalles();
+const waHref = whatsappUrl(
+  sitio.whatsapp,
+  '¡Hola! No sé bien mi talle. Mi pie mide ___ cm. ¿Qué talle me recomendás?',
+);
+---
+
+<dialog id="guia-talles" class="tq-dialog tq-modal" aria-labelledby="guia-talles-titulo">
+  <div class="flex max-h-[inherit] flex-col">
+    <div class="flex shrink-0 items-center justify-between border-b border-line py-3 pr-2 pl-5 sm:pl-6">
+      <h2 id="guia-talles-titulo" class="text-2xl font-semibold">
+        Guía de talles
+      </h2>
+      <button
+        type="button"
+        data-close-dialog
+        class="inline-flex size-11 items-center justify-center rounded-sm transition-colors duration-150 hover:bg-surface"
+        aria-label="Cerrar guía de talles"
+      >
+        <Icon name="x" size={22} />
+      </button>
+    </div>
+
+    <div class="overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+      <div class="grid items-center gap-5 sm:grid-cols-[1fr_auto] sm:gap-8">
+        <p class="text-[15px] text-ink">
+          Apoyá el pie sobre una hoja, marcá el talón y la punta del dedo más largo y medí en
+          centímetros. Con esa medida buscás tu talle en la tabla.
+        </p>
+        <Image
+          src={pie}
+          alt=""
+          width={160}
+          format="webp"
+          loading="lazy"
+          class="mx-auto h-[110px] w-auto sm:h-[130px]"
+        />
+      </div>
+
+      <table class="tabular mt-6 w-full border-collapse text-left text-[15px]">
+        <caption class="sr-only">Equivalencia entre talle argentino y largo del pie</caption>
+        <thead>
+          <tr class="border-b border-ink">
+            <th scope="col" class="py-2 font-medium">
+              Talle AR
+            </th>
+            <th scope="col" class="py-2 text-right font-medium">
+              Largo del pie (cm)
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {tabla.map((fila) => (
+            <tr class="border-b border-line">
+              <td class="py-2">{fila.talle}</td>
+              <td class="py-2 text-right">{formatDecimal(fila.cm)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p class="mt-5 text-sm text-muted">
+        Si quedás entre dos talles, elegí el más grande. ¿Dudás? Escribinos con tu medida.
+      </p>
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        data-wa-origen="talles"
+        class="btn btn-secondary mt-4 w-full sm:w-auto"
+      >
+        <Icon name="whatsapp" size={18} />
+        Consultar mi talle por WhatsApp
+      </a>
+    </div>
+  </div>
+</dialog>

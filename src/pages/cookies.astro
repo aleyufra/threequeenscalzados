@@ -1,0 +1,134 @@
+---
+// Revisar con un profesional antes de publicar.
+// Texto base. Verificar las cookies reales con las herramientas del navegador cuando GA4 esté activo.
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+
+<LegalLayout
+  title="Política de cookies | Three Queens Calzados"
+  description="Qué cookies y qué almacenamiento usa la web de Three Queens Calzados, para qué sirven y cómo aceptarlas o rechazarlas."
+  heading="Política de cookies"
+  actualizado="2 de diciembre de 2026"
+>
+  <p>
+    Las cookies son archivos chiquitos que una web guarda en tu navegador. Acá te contamos cuáles
+    usamos, para qué y cómo cambiar tu elección. Esta política complementa la
+    <a href="/privacidad">política de privacidad</a>.
+  </p>
+
+  <h2>Cookies de análisis (solo si aceptás)</h2>
+  <p>
+    Usamos Google Analytics 4 para medir visitas y cómo se usa la web. Mientras no aceptes, no se
+    carga y no se guarda ninguna de estas cookies.
+  </p>
+  <div class="overflow-x-auto">
+    <table class="min-w-[480px]">
+      <thead>
+        <tr>
+          <th scope="col">Cookie</th>
+          <th scope="col">De quién</th>
+          <th scope="col">Para qué</th>
+          <th scope="col">Duración</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>_ga</code>
+          </td>
+          <td>Google Analytics</td>
+          <td>Distinguir visitantes de forma anónima</td>
+          <td>2 años</td>
+        </tr>
+        <tr>
+          <td>
+            <code>_ga_*</code>
+          </td>
+          <td>Google Analytics</td>
+          <td>Mantener el estado de la sesión</td>
+          <td>2 años</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Almacenamiento necesario</h2>
+  <p>
+    Estos datos se guardan en tu navegador para que la web funcione. No son cookies, no se mandan a
+    ningún servidor y no requieren consentimiento.
+  </p>
+  <div class="overflow-x-auto">
+    <table class="min-w-[480px]">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Para qué</th>
+          <th scope="col">Duración</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>tq-cart-v1</code>
+          </td>
+          <td>Guardar tu pedido mientras navegás</td>
+          <td>Hasta que lo vacíes</td>
+        </tr>
+        <tr>
+          <td>
+            <code>tq-consent</code>
+          </td>
+          <td>Recordar si aceptaste o rechazaste las cookies de análisis</td>
+          <td>Hasta que la cambies</td>
+        </tr>
+        <tr>
+          <td>
+            <code>tq-intro</code>
+          </td>
+          <td>No repetir la animación de inicio en la misma visita</td>
+          <td>Hasta cerrar la pestaña</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Google Maps</h2>
+  <p>
+    El mapa de la zona de entrega se carga solo cuando tocás «Ver mapa». En ese momento Google puede
+    guardar sus propias cookies, según su política de privacidad.
+  </p>
+
+  <h2 id="configurar" class="scroll-mt-24">Configurar cookies</h2>
+  <p>
+    Podés aceptar o rechazar las cookies de análisis cuando quieras. Si rechazás después de haber
+    aceptado, borramos las cookies de Google Analytics de este sitio. También podés borrar las
+    cookies desde la configuración de tu navegador.
+  </p>
+  <div class="mt-6 rounded-sm border border-line bg-surface p-5">
+    <p class="!mt-0 text-[15px]">
+      Cookies de análisis:
+      <strong class="font-semibold" data-cookie-estado aria-live="polite">—</strong>
+    </p>
+    <div class="mt-4 grid grid-cols-2 gap-3">
+      <button type="button" class="btn btn-primary" data-cookie-aceptar>Aceptar</button>
+      <button type="button" class="btn btn-secondary" data-cookie-rechazar>Rechazar</button>
+    </div>
+  </div>
+</LegalLayout>
+
+<script>
+  import { leerConsentimiento } from '../scripts/analytics';
+
+  function pintarEstado() {
+    const el = document.querySelector<HTMLElement>('[data-cookie-estado]');
+    if (!el) return;
+    const estado = leerConsentimiento();
+    el.textContent =
+      estado === 'aceptado' ? 'aceptadas' : estado === 'rechazado' ? 'rechazadas' : 'sin elegir';
+  }
+
+  // Los clicks de Aceptar/Rechazar los resuelve CookieBanner (delegación en document),
+  // que avisa con tq:consent.
+  document.addEventListener('astro:page-load', pintarEstado);
+  document.addEventListener('tq:consent', pintarEstado);
+</script>

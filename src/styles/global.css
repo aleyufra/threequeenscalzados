@@ -1,0 +1,424 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/urbanist/wght.css';
+@import '@fontsource-variable/geist/wght.css';
+
+/* ---------------------------------------------------------------
+   Tokens de diseño — Three Queens Calzados
+   --------------------------------------------------------------- */
+@theme {
+  /* Paleta (sacada del logo) */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-brand: #004aad;
+  --color-brand-hover: #003c8c;
+  --color-ink-950: #05080f;
+  --color-ink: #0b1530;
+  --color-grafito: #2a2c31;
+  --color-muted: #5b6275;
+  --color-bg: #ffffff;
+  --color-surface: #f5f6f8;
+  --color-line: #e4e6eb;
+  --color-celeste: #adeafd;
+  --color-celeste-50: #eef9fe;
+  --color-violeta: #da8ffd;
+  --color-violeta-50: #f7eeff;
+  --color-violeta-700: #8e3fcf;
+
+  /* Tipografía */
+  --font-*: initial;
+  --font-display: 'Urbanist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.25rem, 4.5vw, 4rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-section: clamp(1.75rem, 3vw, 2.75rem);
+  --text-section--line-height: 1.1;
+  --text-section--letter-spacing: -0.02em;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.06em;
+
+  /* Formas: todo recto */
+  --radius-*: initial;
+  --radius-xs: 2px; /* cards, inputs, chips, etiquetas */
+  --radius-sm: 4px; /* botones, modales, paneles */
+
+  /* Sombras: solo una, muy sutil, para el carrito y los modales */
+  --shadow-*: initial;
+  --shadow-panel: 0 24px 48px -24px rgb(11 21 48 / 0.18);
+
+  /* Movimiento */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Contenedor de 1400px con padding lateral 16 / 24 / 32 */
+@utility container-page {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2rem;
+  }
+}
+
+/* Etiquetas y categorías: 12px, mayúsculas */
+@utility label-caps {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+/* Números de precios y talles */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background-color: var(--color-bg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.55;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Foco visible: anillo de 2px en brand.
+     outline-color fijo en todos los elementos: así `transition-colors` (que incluye
+     outline-color) no anima el anillo desde el color del texto hasta el brand. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-brand);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-celeste);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* Botones: 44px de alto, radio de 4px */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color 160ms var(--ease-out-strong),
+      border-color 160ms var(--ease-out-strong),
+      color 160ms var(--ease-out-strong),
+      transform 160ms var(--ease-out-strong);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background-color: var(--color-brand);
+    color: var(--color-white);
+  }
+  .btn-secondary {
+    background-color: transparent;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background-color: var(--color-brand-hover);
+    }
+    .btn-secondary:hover {
+      background-color: var(--color-ink);
+      color: var(--color-white);
+    }
+  }
+  .btn-primary:active {
+    background-color: var(--color-brand-hover);
+  }
+}
+
+/* Checkbox recto de 18px, relleno ink al marcarlo */
+.tq-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg) center / 12px 12px no-repeat;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.tq-check:checked {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+/* Chevron de los grupos colapsables (<details>) */
+details > summary .chevron {
+  transition: transform 200ms var(--ease-out-strong);
+}
+details[open] > summary .chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------
+   Diálogos nativos (<dialog>): modal, panel desde abajo y pantalla completa.
+   Entrada y salida con @starting-style + transition-behavior: allow-discrete.
+   --------------------------------------------------------------- */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog.tq-dialog {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+  transition:
+    opacity 250ms var(--ease-out-strong),
+    transform 250ms var(--ease-out-strong),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+dialog.tq-dialog::backdrop {
+  background: rgb(11 21 48 / 0.4);
+  transition:
+    opacity 250ms var(--ease-out-strong),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+dialog.tq-dialog:not([open]),
+dialog.tq-dialog:not([open])::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  dialog.tq-dialog[open],
+  dialog.tq-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Modal: panel desde abajo en mobile, centrado de 560px desde 640px */
+dialog.tq-modal {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 88svh;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  box-shadow: var(--shadow-panel);
+  transition-duration: 400ms;
+  transition-timing-function: var(--ease-drawer);
+}
+dialog.tq-modal:not([open]) {
+  transform: translateY(100%);
+}
+@starting-style {
+  dialog.tq-modal[open] {
+    transform: translateY(100%);
+  }
+}
+@media (width >= 640px) {
+  dialog.tq-modal {
+    inset: 0;
+    margin: auto;
+    width: min(560px, calc(100% - 2rem));
+    height: fit-content;
+    max-height: min(88svh, 760px);
+    border-radius: var(--radius-sm);
+    transition-duration: 250ms;
+    transition-timing-function: var(--ease-out-strong);
+  }
+  dialog.tq-modal:not([open]) {
+    transform: scale(0.96);
+  }
+  @starting-style {
+    dialog.tq-modal[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* Panel lateral desde la derecha (carrito): pantalla completa en mobile, 420px desde 640px */
+dialog.tq-drawer {
+  inset: 0 0 0 auto;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  box-shadow: var(--shadow-panel);
+  transition-duration: 400ms;
+  transition-timing-function: var(--ease-drawer);
+}
+@media (width >= 640px) {
+  dialog.tq-drawer {
+    width: 420px;
+  }
+}
+dialog.tq-drawer:not([open]) {
+  transform: translateX(100%);
+}
+@starting-style {
+  dialog.tq-drawer[open] {
+    transform: translateX(100%);
+  }
+}
+
+/* Línea recién agregada: se destaca un instante */
+@keyframes linea-destacada {
+  from {
+    background-color: var(--color-celeste-50);
+  }
+}
+.linea-carrito[data-nueva] {
+  animation: linea-destacada 1.2s ease-out;
+}
+
+/* Barra de scroll de la página: azul de la marca sobre gris claro */
+html {
+  scrollbar-color: var(--color-brand) var(--color-surface);
+}
+/* Safari todavía no soporta scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar {
+    width: 12px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--color-surface);
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--color-brand);
+    border: 3px solid var(--color-surface);
+    border-radius: 6px;
+  }
+}
+
+/* Header transparente mientras está sobre el hero del inicio */
+[data-site-header] {
+  transition:
+    background-color 250ms var(--ease-out-strong),
+    border-color 250ms var(--ease-out-strong),
+    backdrop-filter 250ms var(--ease-out-strong);
+}
+[data-site-header][data-transparent] {
+  background-color: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+}
+
+/* Contador del header: "bump" sutil al cambiar */
+@keyframes bump {
+  50% {
+    transform: scale(1.18);
+  }
+}
+[data-cart-count][data-bump] {
+  animation: bump 240ms var(--ease-out-strong);
+}
+
+/* Pantalla completa (menú mobile) */
+dialog.tq-fullscreen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  transition-duration: 200ms;
+}
+dialog.tq-fullscreen:not([open]) {
+  transform: translateY(-8px);
+}
+@starting-style {
+  dialog.tq-fullscreen[open] {
+    transform: translateY(-8px);
+  }
+}
+
+/* Transición por defecto entre páginas: fade rápido */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  /* Diálogos: sin movimiento, pero con un fade corto para no "teletransportar" */
+  dialog.tq-dialog,
+  dialog.tq-dialog::backdrop {
+    transform: none !important;
+    transition-duration: 150ms !important;
+  }
+}

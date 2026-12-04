@@ -1,0 +1,217 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getSitio, whatsappUrl } from '../lib/data';
+
+const sitio = await getSitio();
+const path = Astro.url.pathname;
+const enCatalogo = path.startsWith('/catalogo');
+// En el inicio arranca transparente sobre el hero (ui.ts lo actualiza al hacer scroll)
+const sobreHero = path === '/' || path === '/index.html';
+const waHref = whatsappUrl(sitio.whatsapp, '¡Hola! Te escribo desde la web.');
+const horario = sitio.horario.split(/\s*·\s*/);
+
+const links = [
+  { href: '/catalogo', label: 'Catálogo', current: enCatalogo },
+  { dialog: 'guia-talles', label: 'Talles' },
+  { href: '/#preguntas', label: 'Preguntas' },
+] as const;
+
+// Sobre el hero (data-transparent) y en desktop, los textos que caen sobre la foto van en blanco.
+// En mobile/tablet y a la izquierda en desktop el fondo es el velo celeste: ahí siguen en tinta.
+const sobreFoto =
+  'lg:group-data-transparent/header:text-white lg:group-data-transparent/header:hover:text-white/75';
+const linkClass = `relative inline-flex min-h-11 items-center text-[15px] font-medium text-ink transition-colors duration-250 hover:text-brand aria-[current=page]:text-brand ${sobreFoto}`;
+---
+
+<header
+  data-site-header
+  data-transparent={sobreHero ? '' : undefined}
+  class="group/header sticky top-0 z-40 border-b border-transparent bg-white/90 backdrop-blur-md backdrop-saturate-150 data-scrolled:border-line"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-6 lg:h-18">
+    <a
+      href="/"
+      class="-my-1 grid shrink-0 items-center"
+      aria-label="Three Queens Calzados, ir al inicio"
+    >
+      <!-- Sobre el hero: nombre en texto (el logo grande ya está en el hero).
+           Pasado el hero: la imagen del logo. Se cruzan con un fundido. -->
+      <span
+        aria-hidden="true"
+        class="col-start-1 row-start-1 flex items-center font-display leading-none opacity-0 transition-opacity duration-300 group-data-transparent/header:opacity-100"
+      >
+        <span class="text-[1.375rem] font-bold tracking-[-0.02em] text-ink lg:text-2xl">
+          Three Queens
+        </span>
+      </span>
+      <Logo
+        decorative
+        class="col-start-1 row-start-1 h-12 w-auto transition-opacity duration-300 group-data-transparent/header:pointer-events-none group-data-transparent/header:opacity-0 lg:h-14"
+      />
+    </a>
+
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-8">
+        {links.map((l) => (
+          <li>
+            {'dialog' in l ? (
+              <button
+                type="button"
+                class={linkClass}
+                data-open-dialog={l.dialog}
+                aria-haspopup="dialog"
+              >
+                {l.label}
+              </button>
+            ) : (
+              <a
+                href={l.href}
+                class={linkClass}
+                aria-current={'current' in l && l.current ? 'page' : undefined}
+              >
+                {l.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        data-wa-origen="header"
+        class={`hidden size-11 items-center justify-center rounded-sm text-ink transition-colors duration-250 hover:text-brand md:inline-flex ${sobreFoto}`}
+        aria-label={`Escribinos por WhatsApp al ${sitio.whatsappVisible}`}
+      >
+        <Icon name="whatsapp" size={20} />
+      </a>
+      <button
+        type="button"
+        data-open-cart
+        class={`inline-flex min-h-11 items-center gap-2.5 rounded-sm px-2 text-[15px] font-medium text-ink transition-colors duration-250 hover:text-brand ${sobreFoto}`}
+      >
+        <span class="relative inline-flex">
+          <Icon name="bag" size={22} />
+          <span
+            data-cart-count
+            class="tabular absolute -top-1.5 -right-2.5 hidden min-w-[18px] rounded-xs bg-brand px-1 text-center text-[11px] leading-[18px] font-semibold text-white"
+          >
+            0
+          </span>
+        </span>
+        <span class="pl-1">Carrito</span>
+      </button>
+      <span data-cart-live class="sr-only" aria-live="polite"></span>
+      <button
+        type="button"
+        data-open-dialog="menu-mobile"
+        class="inline-flex size-11 items-center justify-center rounded-sm text-ink md:hidden"
+        aria-label="Abrir menú"
+        aria-haspopup="dialog"
+      >
+        <Icon name="menu" size={24} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Menú mobile: panel a pantalla completa -->
+<dialog
+  id="menu-mobile"
+  class="tq-dialog tq-fullscreen md:hidden"
+  aria-label="Menú"
+  data-close-on-link
+>
+  <div class="flex h-full flex-col">
+    <div class="container-page flex h-16 shrink-0 items-center justify-between border-b border-line">
+      <a
+        href="/"
+        class="-my-1 inline-flex items-center"
+        aria-label="Three Queens Calzados, ir al inicio"
+      >
+        <Logo decorative class="h-12 w-auto" />
+      </a>
+      <button
+        type="button"
+        data-close-dialog
+        class="-mr-2 inline-flex size-11 items-center justify-center rounded-sm"
+        aria-label="Cerrar menú"
+      >
+        <Icon name="x" size={24} />
+      </button>
+    </div>
+
+    <nav aria-label="Principal" class="container-page flex-1 overflow-y-auto py-4">
+      <ul class="divide-y divide-line">
+        {links.map((l) => (
+          <li>
+            {'dialog' in l ? (
+              <button
+                type="button"
+                data-open-dialog={l.dialog}
+                aria-haspopup="dialog"
+                class="flex min-h-16 w-full items-center justify-between font-display text-[1.75rem] font-semibold tracking-[-0.02em]"
+              >
+                {l.label}
+                <Icon name="chevron-right" size={20} class="text-muted" />
+              </button>
+            ) : (
+              <a
+                href={l.href}
+                aria-current={'current' in l && l.current ? 'page' : undefined}
+                class="flex min-h-16 items-center justify-between font-display text-[1.75rem] font-semibold tracking-[-0.02em] aria-[current=page]:text-brand"
+              >
+                {l.label}
+                <Icon name="chevron-right" size={20} class="text-muted" />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="container-page grid shrink-0 gap-4 border-t border-line pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        data-wa-origen="header"
+        class="btn btn-primary w-full"
+      >
+        <Icon name="whatsapp" size={18} />
+        Escribinos por WhatsApp
+      </a>
+      <div class="flex items-center justify-between text-sm text-muted">
+        <span class="tabular">
+          {horario.map((l) => (
+            <span class="block">{l}</span>
+          ))}
+        </span>
+        <div class="flex gap-1">
+          <a
+            href={sitio.facebook}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex size-11 items-center justify-center text-ink"
+            aria-label="Facebook de Three Queens Calzados"
+          >
+            <Icon name="facebook" size={20} />
+          </a>
+          <a
+            href={sitio.instagram}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex size-11 items-center justify-center text-ink"
+            aria-label="Instagram de Three Queens Calzados"
+          >
+            <Icon name="instagram" size={20} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

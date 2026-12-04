@@ -1,0 +1,98 @@
+---
+/**
+ * Banner de cookies. Aparece si no hay una elección guardada (tq-consent). Para cambiarla
+ * después está el panel de /cookies#configurar, que usa los mismos data-cookie-aceptar /
+ * data-cookie-rechazar (los resuelve el click delegado de abajo). Aceptar y Rechazar
+ * tienen el mismo tamaño.
+ */
+---
+
+<section
+  class="cookie-banner fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white p-5 shadow-panel sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-[380px] sm:rounded-sm sm:border"
+  aria-labelledby="cookies-titulo"
+  data-cookie-banner
+  hidden
+>
+  <h2 id="cookies-titulo" class="sr-only">
+    Cookies
+  </h2>
+  <p class="text-[15px] leading-relaxed text-ink">
+    Usamos cookies de análisis para saber cómo se usa la web y mejorarla. Podés aceptarlas o
+    rechazarlas.
+  </p>
+  <div class="mt-4 grid grid-cols-2 gap-3">
+    <button type="button" class="btn btn-primary" data-cookie-aceptar>
+      Aceptar
+    </button>
+    <button type="button" class="btn btn-secondary" data-cookie-rechazar>
+      Rechazar
+    </button>
+  </div>
+  <a
+    href="/cookies"
+    class="mt-3 inline-flex min-h-8 items-center text-[13px] text-muted underline underline-offset-4 hover:text-ink"
+  >
+    Más info
+  </a>
+</section>
+
+<style>
+  .cookie-banner {
+    transition:
+      opacity 250ms var(--ease-out-strong),
+      transform 250ms var(--ease-out-strong),
+      display 250ms allow-discrete;
+  }
+  .cookie-banner[hidden] {
+    display: none;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  @starting-style {
+    .cookie-banner:not([hidden]) {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner,
+    .cookie-banner[hidden] {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { aceptar, initAnalytics, leerConsentimiento, rechazar } from '../scripts/analytics';
+
+  initAnalytics();
+
+  function banner() {
+    return document.querySelector<HTMLElement>('[data-cookie-banner]');
+  }
+
+  function mostrar() {
+    const b = banner();
+    if (b) b.hidden = false;
+  }
+
+  function ocultar() {
+    const b = banner();
+    if (b) b.hidden = true;
+  }
+
+  // Una sola vez: delegación en document (sobrevive a las navegaciones)
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-cookie-aceptar]')) aceptar();
+    else if (t.closest('[data-cookie-rechazar]')) rechazar();
+    else return;
+    ocultar();
+    document.dispatchEvent(new CustomEvent('tq:consent'));
+  });
+
+  // En cada página: mostrar si todavía no eligió
+  document.addEventListener('astro:page-load', () => {
+    if (!leerConsentimiento()) mostrar();
+  });
+</script>

@@ -1,0 +1,52 @@
+---
+import Icon from '../Icon.astro';
+import { getSitio } from '../../lib/data';
+
+const sitio = await getSitio();
+const datos = [
+  'Talles del 34 al 44',
+  'Mujer, hombre y adolescentes',
+  'Precio publicado en cada modelo',
+];
+const btnClaro =
+  'btn btn-secondary border-white/60 text-white hover:border-white hover:bg-white hover:text-ink focus-visible:outline-white';
+---
+
+<section aria-labelledby="transparencia-titulo" class="bg-ink-950 py-16 text-white md:py-24 lg:py-32">
+  <div class="container-page grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-6">
+      <h2 id="transparencia-titulo" class="max-w-[16ch] text-section font-semibold">
+        Modelos alternativos, precio real
+      </h2>
+      <p class="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-white/80">
+        No vendemos originales y no lo vamos a disfrazar. Trabajamos modelos alternativos con buena
+        terminación, por eso un par sale entre $15.000 y $75.000. El precio está publicado en cada
+        modelo: nada de «precio por privado».
+      </p>
+    </div>
+
+    <div class="lg:col-span-5 lg:col-start-8">
+      <ul class="border-t border-white/15">
+        {datos.map((d) => (
+          <li class="flex items-center gap-3 border-b border-white/15 py-5 text-lg font-medium">
+            <Icon name="check" size={20} class="text-celeste" />
+            {d}
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8">
+        <p class="text-[15px] text-white/70">Mirá las publicaciones y las ventas en nuestras redes</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <a href={sitio.facebook} target="_blank" rel="noopener" class={btnClaro}>
+            <Icon name="facebook" size={18} />
+            Facebook
+          </a>
+          <a href={sitio.instagram} target="_blank" rel="noopener" class={btnClaro}>
+            <Icon name="instagram" size={18} />
+            Instagram
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

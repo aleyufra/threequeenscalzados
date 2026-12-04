@@ -1,0 +1,141 @@
+---
+/**
+ * Grupos de filtros del catálogo. Se renderiza dos veces (barra lateral y panel mobile):
+ * cada control lleva data-f (grupo) + value, y el script mantiene ambas copias sincronizadas.
+ * Sin sliders: todo son checkboxes y botones toggle.
+ */
+import Icon from '../Icon.astro';
+import { PUBLICOS, PUBLICO_LABEL, TALLES } from '../../lib/constants';
+import { RANGOS_PRECIO } from '../../lib/price';
+
+interface Props {
+  /** Prefijo para ids únicos ("d" desktop, "m" mobile) */
+  prefix: string;
+  colores: { slug: string; nombre: string; hex: string }[];
+}
+
+const { prefix, colores } = Astro.props;
+
+const grupo = 'border-b border-line';
+const summary =
+  'flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-[15px] font-medium select-none [&::-webkit-details-marker]:hidden';
+const fila = 'flex min-h-9 cursor-pointer items-center gap-3 text-[15px] text-ink';
+const check = 'tq-check';
+---
+
+<div class="filter-groups">
+  <details class={grupo} open>
+    <summary class={summary}>
+      Público
+      <Icon name="chevron-down" size={18} class="chevron text-muted" />
+    </summary>
+    <fieldset class="grid gap-1 pb-4">
+      <legend class="sr-only">Público</legend>
+      {PUBLICOS.map((p) => (
+        <label class={fila}>
+          <input
+            type="checkbox"
+            class={check}
+            data-f="publico"
+            value={p}
+            data-label={PUBLICO_LABEL[p]}
+          />
+          {PUBLICO_LABEL[p]}
+        </label>
+      ))}
+    </fieldset>
+  </details>
+
+  <details class={grupo} open>
+    <summary class={summary}>
+      Talle
+      <Icon name="chevron-down" size={18} class="chevron text-muted" />
+    </summary>
+    <div class="pb-4">
+      <p id={`${prefix}-talle-ayuda`} class="sr-only">
+        Podés elegir más de un talle
+      </p>
+      <div
+        class="grid grid-cols-6 gap-1.5"
+        role="group"
+        aria-label="Talle"
+        aria-describedby={`${prefix}-talle-ayuda`}
+      >
+        {TALLES.map((t) => (
+          <button
+            type="button"
+            aria-pressed="false"
+            data-f="talle"
+            value={String(t)}
+            data-label={`Talle ${t}`}
+            class="tabular aspect-square min-h-9 rounded-xs border border-line text-sm text-ink transition-colors duration-150 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  </details>
+
+  <details class={grupo} open>
+    <summary class={summary}>
+      Color
+      <Icon name="chevron-down" size={18} class="chevron text-muted" />
+    </summary>
+    <fieldset class="grid gap-1 pb-4">
+      <legend class="sr-only">Color</legend>
+      {colores.map((c) => (
+        <label class={fila}>
+          <input
+            type="checkbox"
+            class={check}
+            data-f="color"
+            value={c.slug}
+            data-label={c.nombre}
+          />
+          <span
+            class="size-3.5 shrink-0 rounded-xs border border-ink/15"
+            style={`background-color: ${c.hex}`}
+            aria-hidden="true"
+          />
+          {c.nombre}
+        </label>
+      ))}
+    </fieldset>
+  </details>
+
+  <details class={grupo} open>
+    <summary class={summary}>
+      Precio
+      <Icon name="chevron-down" size={18} class="chevron text-muted" />
+    </summary>
+    <fieldset class="grid gap-1 pb-4">
+      <legend class="sr-only">Precio</legend>
+      {RANGOS_PRECIO.map((r) => (
+        <label class={`${fila} tabular`}>
+          <input type="checkbox" class={check} data-f="precio" value={r.id} data-label={r.label} />
+          {r.label}
+        </label>
+      ))}
+    </fieldset>
+  </details>
+
+  <details class={grupo} open>
+    <summary class={summary}>
+      Ofertas
+      <Icon name="chevron-down" size={18} class="chevron text-muted" />
+    </summary>
+    <div class="pb-4">
+      <label class={fila}>
+        <input
+          type="checkbox"
+          class={check}
+          data-f="ofertas"
+          value="1"
+          data-label="Con descuento"
+        />
+        Solo con descuento
+      </label>
+    </div>
+  </details>
+</div>

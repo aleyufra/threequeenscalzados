@@ -1,0 +1,127 @@
+---
+import Icon from './Icon.astro';
+import { getSitio } from '../lib/data';
+
+const sitio = await getSitio();
+---
+
+<dialog
+  id="carrito"
+  class="tq-dialog tq-drawer"
+  aria-labelledby="carrito-titulo"
+  data-cart-drawer
+  data-wa={sitio.whatsapp}
+>
+  <div class="flex h-full flex-col">
+    <div class="flex shrink-0 items-center justify-between border-b border-line py-3 pr-2 pl-5">
+      <h2 id="carrito-titulo" class="text-2xl font-semibold">
+        Tu pedido <span class="tabular text-muted" data-cart-titulo-count></span>
+      </h2>
+      <button
+        type="button"
+        data-close-dialog
+        class="inline-flex size-11 items-center justify-center rounded-sm transition-colors duration-150 hover:bg-surface"
+        aria-label="Cerrar pedido"
+      >
+        <Icon name="x" size={22} />
+      </button>
+    </div>
+
+    <!-- Líneas (las arma cart-ui.ts) -->
+    <ul
+      class="flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-5"
+      data-cart-lineas
+    ></ul>
+
+    <!-- Vacío -->
+    <div
+      class="hidden flex-1 flex-col items-center justify-center gap-6 px-5 text-center"
+      data-cart-vacio
+    >
+      <p class="font-display text-2xl font-semibold">Todavía no agregaste nada.</p>
+      <a href="/catalogo" class="btn btn-primary">
+        Ver catálogo
+      </a>
+    </div>
+
+    <!-- Pie fijo -->
+    <div
+      class="shrink-0 border-t border-line px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      data-cart-pie
+    >
+      <div class="flex items-baseline justify-between">
+        <span class="text-[15px] font-medium">Total</span>
+        <span class="tabular text-xl font-semibold" data-cart-total>
+          $0
+        </span>
+      </div>
+      <p class="mt-2 text-[13px] text-muted">
+        Pagás cuando recibís el par. Te confirmamos disponibilidad por WhatsApp.
+      </p>
+      <a
+        href={`https://wa.me/${sitio.whatsapp}`}
+        target="_blank"
+        rel="noopener"
+        class="btn btn-primary mt-4 w-full"
+        data-cart-enviar
+        data-wa-origen="carrito"
+      >
+        <Icon name="whatsapp" size={18} />
+        Enviar pedido por WhatsApp
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<!-- Plantilla de una línea -->
+<template id="tpl-linea-carrito">
+  <li class="linea-carrito grid grid-cols-[64px_1fr] gap-4 py-4">
+    <a data-l-link class="block aspect-4/5 overflow-hidden rounded-xs bg-surface">
+      <img
+        data-l-img
+        alt=""
+        width="64"
+        height="80"
+        class="size-full object-contain"
+        loading="lazy"
+      />
+    </a>
+    <div class="grid min-w-0 content-start gap-1">
+      <div class="flex items-start justify-between gap-3">
+        <a data-l-link class="truncate text-[15px] font-medium hover:underline" data-l-nombre></a>
+        <span class="tabular shrink-0 text-[15px] font-semibold" data-l-subtotal></span>
+      </div>
+      <p class="text-[13px] text-muted" data-l-variante></p>
+      <p class="tabular text-[13px] text-muted" data-l-unitario></p>
+      <p class="hidden text-[13px] font-medium text-ink" data-l-nodisponible>
+        Ya no está disponible
+      </p>
+      <div class="mt-2 flex items-center justify-between gap-3">
+        <div class="flex items-center rounded-xs border border-line" data-l-stepper>
+          <button
+            type="button"
+            data-l-menos
+            class="inline-flex size-9 items-center justify-center text-ink transition-colors duration-150 hover:bg-surface disabled:text-line disabled:hover:bg-transparent"
+          >
+            <Icon name="minus" size={16} />
+          </button>
+          <span class="tabular w-8 text-center text-sm" data-l-cantidad aria-live="polite"></span>
+          <button
+            type="button"
+            data-l-mas
+            class="inline-flex size-9 items-center justify-center text-ink transition-colors duration-150 hover:bg-surface disabled:text-line disabled:hover:bg-transparent"
+          >
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+        <button
+          type="button"
+          data-l-quitar
+          class="min-h-9 text-[13px] text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+        >
+          Quitar
+        </button>
+      </div>
+    </div>
+  </li>
+</template>

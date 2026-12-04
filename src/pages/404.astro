@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada | Three Queens Calzados"
+  description="La página que buscás no existe o se movió."
+  noindex
+>
+  <section class="container-page grid min-h-[60svh] content-center py-20">
+    <div class="max-w-[40ch]">
+      <p class="tabular font-display text-[5rem] leading-none font-bold text-brand md:text-[7rem]">
+        404
+      </p>
+      <h1 class="mt-6 text-section font-semibold">No encontramos esta página</h1>
+      <p class="mt-4 text-[17px] text-muted">
+        Puede que el modelo ya no esté publicado o que el link tenga un error. Mirá el catálogo
+        completo o escribinos si buscabas algo en particular.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/catalogo" class="btn btn-primary">
+          Ver catálogo
+        </a>
+        <a href="/" class="btn btn-secondary">
+          Ir al inicio
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,16 @@
+// Configuración del deploy en Cloudflare Workers (solo archivos estáticos, sin código de servidor).
+// Lo usa .github/workflows/deploy.yml con `wrangler deploy`. El Worker se crea solo en el primer deploy.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threequeens",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Astro genera /catalogo.html y /catalogo/zapatilla-x.html (build.format 'file'):
+    // se sirven como /catalogo y /catalogo/zapatilla-x, y /catalogo/ redirige a /catalogo.
+    "html_handling": "drop-trailing-slash",
+    // Rutas inexistentes muestran dist/404.html con código 404
+    "not_found_handling": "404-page",
+  },
+}

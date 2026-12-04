@@ -1,0 +1,261 @@
+# Configuración de Sveltia CMS — Three Queens Calzados
+# Documentación: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  # Si el repositorio se transfiere a otra cuenta, cambiá este valor
+  repo: aleyufra/threequeenscalzados
+  branch: main
+  # Ingreso con un token personal de GitHub (ver README). No hace falta servidor OAuth.
+  auth_methods: [token]
+  commit_messages:
+    create: 'Agregar {{collection}} «{{slug}}»'
+    update: 'Actualizar {{collection}} «{{slug}}»'
+    delete: 'Borrar {{collection}} «{{slug}}»'
+    uploadMedia: 'Subir foto «{{path}}»'
+    deleteMedia: 'Borrar foto «{{path}}»'
+
+site_url: https://threequeens.aleyufra.workers.dev
+display_url: https://threequeens.aleyufra.workers.dev
+logo:
+  src: /favicon.svg
+
+# Slugs (nombres de carpeta y URLs) sin tildes ni eñes: «Mocasín Niño» → mocasin-nino
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+# Sin bancos de fotos de stock: las fotos tienen que ser de los pares reales
+media_libraries:
+  stock_assets:
+    providers: []
+
+# Carpeta general de archivos (no se usa para productos: sus fotos van dentro de cada carpeta)
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  # ---------------------------------------------------------------
+  # PRODUCTOS: una carpeta por producto, con el index.md y sus fotos
+  # ---------------------------------------------------------------
+  - name: productos
+    label: Productos
+    label_singular: Producto
+    description: >-
+      Cada producto es una carpeta con sus fotos. Al guardar, la web se actualiza sola en 1 o 2
+      minutos.
+    folder: src/content/productos
+    path: '{{slug}}/index'
+    # Fotos junto a cada producto (Sveltia escribe solo el nombre del archivo: "negro-1.jpg")
+    media_folder: ''
+    public_folder: ''
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: nombre
+    slug: '{{nombre}}'
+    summary: '{{nombre}} — ${{precio}}'
+    sortable_fields:
+      fields: [fecha, nombre, precio]
+      default:
+        field: fecha
+        direction: descending
+    view_filters:
+      - label: Destacados
+        field: destacado
+        pattern: true
+      - label: Borradores
+        field: borrador
+        pattern: true
+    view_groups:
+      - label: Categoría
+        field: categoria
+    editor:
+      preview: false
+    fields:
+      - name: nombre
+        label: Nombre del modelo
+        widget: string
+        hint: 'Por estilo, sin marcas. Ejemplo: «Zapatilla Urbana Nube».'
+        pattern: ['^.{3,}$', 'Tiene que tener al menos 3 letras']
+
+      - name: categoria
+        label: Categoría
+        widget: select
+        options:
+          - { label: Zapatillas, value: zapatillas }
+          - { label: Zapatos, value: zapatos }
+          - { label: Botas, value: botas }
+          - { label: Borcegos, value: borcegos }
+          - { label: Sandalias, value: sandalias }
+
+      - name: publico
+        label: Para quién
+        widget: select
+        multiple: true
+        min: 1
+        hint: Podés marcar más de uno.
+        options:
+          - { label: Mujer, value: mujer }
+          - { label: Hombre, value: hombre }
+          - { label: Adolescente, value: adolescente }
+
+      - name: precio
+        label: Precio
+        widget: number
+        value_type: int
+        min: 1
+        hint: Precio sin descuento, solo números, sin puntos. Ejemplo 45000.
+
+      - name: descuento
+        label: Descuento (%)
+        widget: number
+        value_type: int
+        min: 0
+        max: 90
+        default: 0
+        hint: Descuento en %, dejá 0 si no tiene. La web calcula sola el precio final.
+
+      - name: talles
+        label: Talles disponibles
+        widget: select
+        multiple: true
+        min: 1
+        hint: Marcá solo los talles que tenés. Los que no marques no se muestran.
+        options: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]
+
+      - name: colores
+        label: Colores
+        label_singular: Color
+        widget: list
+        min: 1
+        summary: '{{fields.nombre}}'
+        hint: Cada color con sus fotos. El primero es el que se ve en el catálogo.
+        fields:
+          - name: nombre
+            label: Nombre del color
+            widget: string
+            hint: 'Ejemplo: Negro, Blanco y lila, Suela.'
+          - name: hex
+            label: Color de la muestrita
+            widget: color
+            allowInput: true
+            hint: Elegí el color que más se parezca. Es el cuadradito que se ve en la web.
+          - name: fotos
+            label: Fotos
+            widget: image
+            multiple: true
+            min: 1
+            max: 6
+            hint: >-
+              De 1 a 6 fotos, la primera es la principal. Fondo claro y parejo, el par centrado.
+              Que no se vean marcas ni logos.
+
+      - name: material
+        label: Material
+        widget: string
+        hint: 'Ejemplo: Cuero sintético. Suela de goma.'
+
+      - name: body
+        label: Descripción
+        widget: markdown
+        buttons: [bold, italic, bulleted-list]
+        editor_components: []
+        hint: >-
+          Dos o tres frases concretas: cómo es, con qué combina, cómo calza. Recordá aclarar que es
+          un modelo alternativo.
+        default: Modelo alternativo, no original.
+
+      - name: destacado
+        label: Destacado («Lo que más sale»)
+        widget: boolean
+        default: false
+        hint: Aparece en el inicio. Hasta 10 destacados, los más nuevos primero.
+
+      - name: nuevo
+        label: Etiqueta «Nuevo»
+        widget: boolean
+        default: false
+
+      - name: fecha
+        label: Fecha de carga
+        widget: datetime
+        format: YYYY-MM-DD
+        time_format: false
+        default: '{{now}}'
+        hint: Sirve para ordenar por novedades.
+
+      - name: borrador
+        label: Borrador (no publicar todavía)
+        widget: boolean
+        default: false
+        hint: Si está marcado, el producto no aparece en la web.
+
+  # ---------------------------------------------------------------
+  # AJUSTES
+  # ---------------------------------------------------------------
+  - name: ajustes
+    label: Ajustes
+    editor:
+      preview: false
+    files:
+      - name: sitio
+        label: Datos de contacto y redes
+        file: src/content/ajustes/sitio.json
+        fields:
+          - name: whatsapp
+            label: WhatsApp (formato internacional)
+            widget: string
+            pattern: ['^\d{10,15}$', 'Solo números, con 549 adelante. Ejemplo: 5493888560158']
+            hint: Es el que se usa en los botones. 549 + característica sin 0 + número sin 15.
+          - name: whatsappVisible
+            label: WhatsApp (como se muestra)
+            widget: string
+            hint: 'Ejemplo: 388 856-0158'
+          - name: facebook
+            label: Link de Facebook
+            widget: string
+            hint: La dirección completa, empezando con https://
+          - name: instagram
+            label: Link de Instagram
+            widget: string
+            hint: La dirección completa, empezando con https://
+          - name: horario
+            label: Horario de atención
+            widget: string
+            hint: 'Separá los tramos con « · ». Ejemplo: Lunes a viernes de 9 a 18 · Sábados de 9 a 13'
+          - name: zona
+            label: Zona
+            widget: string
+            hint: Se muestra en el mapa. Es la zona, no un domicilio.
+          - name: mapaQuery
+            label: Búsqueda del mapa
+            widget: string
+            hint: Lo que se busca en Google Maps. Usá el barrio, no una dirección exacta.
+
+      - name: talles
+        label: Tabla de talles
+        file: src/content/ajustes/talles.json
+        fields:
+          - name: tabla
+            label: Talles
+            label_singular: Talle
+            widget: list
+            summary: 'Talle {{fields.talle}} — {{fields.cm}} cm'
+            fields:
+              - name: talle
+                label: Talle AR
+                widget: number
+                value_type: int
+                min: 34
+                max: 45
+              - name: cm
+                label: Largo del pie (cm)
+                widget: number
+                value_type: float
+                min: 15
+                max: 35
+                step: 0.1
+                hint: Con punto para los decimales. Ejemplo 24.5

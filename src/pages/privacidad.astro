@@ -1,0 +1,104 @@
+---
+// Revisar con un profesional antes de publicar.
+// Texto base pensado para un emprendimiento sin local que vende por WhatsApp. No es asesoramiento legal.
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { getSitio, whatsappUrl } from '../lib/data';
+
+const sitio = await getSitio();
+---
+
+<LegalLayout
+  title="Política de privacidad | Three Queens Calzados"
+  description="Qué datos usa la web de Three Queens Calzados, para qué y cómo ejercer tus derechos según la Ley 25.326 de Protección de Datos Personales."
+  heading="Política de privacidad"
+  actualizado="2 de diciembre de 2026"
+>
+  <p>
+    En esta página te contamos qué datos usa la web de Three Queens Calzados, para qué los usamos y
+    cómo podés pedir que los corrijamos o los borremos. Cumplimos con la Ley 25.326 de Protección de
+    Datos Personales de la República Argentina.
+  </p>
+
+  <h2>Quién es responsable</h2>
+  <p>
+    El responsable de los datos es Three Queens Calzados, emprendimiento de venta de calzado de
+    General Savio, Palpalá, Jujuy. Para cualquier consulta sobre tus datos podés escribirnos por
+    WhatsApp al{' '}
+    <a href={whatsappUrl(sitio.whatsapp)} target="_blank" rel="noopener">
+      {sitio.whatsappVisible}
+    </a>{' '}
+    o por correo a <span class="pendiente">PENDIENTE</span>.
+  </p>
+
+  <h2>Qué datos usamos</h2>
+  <h3>Pedidos y consultas</h3>
+  <p>
+    La web no tiene formularios ni cuentas de usuario, y no guarda tus pedidos en ningún servidor.
+    Cuando tocás «Enviar pedido por WhatsApp» o «Consultar por WhatsApp», se abre WhatsApp con un
+    mensaje armado y vos decidís si lo mandás. A partir de ahí, los datos que compartas (tu nombre,
+    tu número, la dirección o el punto de encuentro) llegan a nuestro WhatsApp y los usamos solo
+    para coordinar la venta y la entrega. WhatsApp tiene su propia política de privacidad.
+  </p>
+
+  <h3>Tu pedido en el navegador</h3>
+  <p>
+    Lo que agregás al pedido se guarda en el almacenamiento local de tu navegador (
+    <code>localStorage</code>) para que no se pierda si cerrás la página. Esos datos no salen de tu
+    dispositivo y los podés borrar vaciando el pedido o los datos del sitio en tu navegador.
+  </p>
+
+  <h3>Estadísticas de uso (solo si aceptás)</h3>
+  <p>
+    Si aceptás las cookies de análisis, usamos Google Analytics 4 para saber cuántas personas
+    visitan la web, qué modelos miran y qué filtros usan. Son datos estadísticos: no sabemos quién
+    sos. Si rechazás, Google Analytics no se carga. El detalle está en la
+    <a href="/cookies">política de cookies</a>.
+  </p>
+
+  <h3>Mapa</h3>
+  <p>
+    El mapa de la sección «Cómo lo recibís» se carga desde Google Maps solo cuando tocás «Ver mapa».
+    Al cargarlo, Google puede usar cookies propias.
+  </p>
+
+  <h2>Para qué los usamos</h2>
+  <ul>
+    <li>Responder tus consultas y coordinar la entrega de tu pedido.</li>
+    <li>Mejorar la web a partir de estadísticas de uso, si las aceptaste.</li>
+  </ul>
+  <p>No vendemos ni cedemos tus datos a terceros, y no los usamos para publicidad.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>
+    Las conversaciones de WhatsApp las conservamos mientras sean necesarias para atender tu pedido o
+    un cambio de talle. Los datos de Google Analytics se conservan según la configuración de
+    retención de la cuenta (<span class="pendiente">PENDIENTE: definir, por ejemplo 14 meses</span>
+    ).
+  </p>
+
+  <h2>Tus derechos</h2>
+  <p>
+    Podés pedirnos en cualquier momento acceder a tus datos, corregirlos, actualizarlos o
+    eliminarlos. Escribinos por WhatsApp o por correo y te respondemos dentro de los plazos de la
+    Ley 25.326 (10 días corridos para el acceso y 5 días hábiles para la rectificación o supresión).
+    El derecho de acceso es gratuito si lo ejercés con intervalos de al menos seis meses, salvo que
+    acredites un interés legítimo.
+  </p>
+  <p>
+    Para retirar tu consentimiento de las cookies de análisis, entrá a
+    <a href="/cookies#configurar">Configurar cookies</a>
+    y elegí «Rechazar».
+  </p>
+  <p>
+    La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N°
+    25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten
+    afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de
+    datos personales.
+  </p>
+
+  <h2>Cambios en esta política</h2>
+  <p>
+    Si cambiamos esta política, vas a ver la fecha de la última actualización al principio de la
+    página.
+  </p>
+</LegalLayout>

@@ -1,0 +1,99 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../Icon.astro';
+import {
+  CATEGORIAS,
+  CATEGORIA_LABEL,
+  IMG_FORMATS,
+  IMG_FALLBACK,
+  IMG_W_CARD,
+} from '../../lib/constants';
+import type { Producto } from '../../lib/data';
+
+interface Props {
+  productos: Producto[];
+}
+
+const { productos } = Astro.props;
+
+// Foto: el primer destacado de la categoría, o el primero que haya
+const categorias = CATEGORIAS.map((c) => {
+  const deCategoria = productos.filter((p) => p.data.categoria === c);
+  const portada = deCategoria.find((p) => p.data.destacado) ?? deCategoria[0];
+  return { id: c, label: CATEGORIA_LABEL[c], cantidad: deCategoria.length, portada };
+});
+---
+
+<section aria-labelledby="categorias-titulo" class="container-page py-16 md:py-24 lg:py-32">
+  <!-- <h2 id="categorias-titulo" class="text-section font-semibold">
+    Elegí por tipo
+  </h2> -->
+  <ul class="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-5 md:gap-4">
+    {categorias.map((c, i) => (
+      <li class:list={[i === categorias.length - 1 && 'col-span-2 md:col-span-1']}>
+        <a href={`/catalogo?categoria=${c.id}`} class="categoria group block">
+          <div
+            class:list={[
+              'relative overflow-hidden rounded-xs bg-surface',
+              i === categorias.length - 1 ? 'aspect-[8/5] md:aspect-4/5' : 'aspect-4/5',
+            ]}
+          >
+            {c.portada && (
+              <Picture
+                src={c.portada.data.colores[0]!.fotos[0]!}
+                alt={c.label}
+                formats={[...IMG_FORMATS]}
+                fallbackFormat={IMG_FALLBACK}
+                widths={IMG_W_CARD}
+                sizes="(min-width: 1400px) 260px, (min-width: 768px) 19vw, 48vw"
+                loading="lazy"
+                class="categoria-img size-full object-fill bg-white"
+              />
+            )}
+            <span
+              class="categoria-flecha absolute right-3 bottom-3 inline-flex size-9 items-center justify-center rounded-xs bg-white text-ink"
+              aria-hidden="true"
+            >
+              <Icon name="arrow-right" size={18} />
+            </span>
+          </div>
+          <div class="mt-3 flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between md:gap-2">
+            <span class="font-display text-lg font-semibold tracking-[-0.01em]">{c.label}</span>
+            <span class="tabular text-sm text-muted">
+              {c.cantidad} {c.cantidad === 1 ? 'modelo' : 'modelos'}
+            </span>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style is:global>
+  .categoria .categoria-img {
+    transition: transform 500ms var(--ease-out-strong);
+  }
+  .categoria .categoria-flecha {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 200ms var(--ease-out-strong),
+      transform 200ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .categoria:hover .categoria-img {
+      transform: scale(1.03);
+    }
+    .categoria:hover .categoria-flecha {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* En pantallas táctiles la flecha queda visible: indica que la tarjeta es un link */
+  @media not all and (hover: hover) {
+    .categoria .categoria-flecha {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

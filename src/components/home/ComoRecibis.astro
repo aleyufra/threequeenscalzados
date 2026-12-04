@@ -1,0 +1,63 @@
+---
+import Icon from '../Icon.astro';
+import { getSitio } from '../../lib/data';
+
+const sitio = await getSitio();
+const mapaSrc = `https://www.google.com/maps?q=${encodeURIComponent(sitio.mapaQuery)}&output=embed`;
+
+const formas = [
+  {
+    titulo: '1. Retiro con prueba.',
+    texto:
+      'Si querés probártelo antes de llevártelo, podés venir a nuestro domicilio en bariio General Savio, Palpalá. Coordinamos día y hora por WhatsApp. No hace falta que compres, podés probarte varios modelos y talles sin compromiso.',
+  },
+  {
+    titulo: '2. Entrega en Gral. Savio.',
+    texto: 'Coordinamos día y hora y te lo llevamos en mano dentro del barrio. SOLO POR COMPRA SEGURA.',
+  },
+  {
+    titulo: '3. Punto de encuentro en Palpalá.',
+    texto: 'Nos vemos en la Municipalidad de Palpalá o en un lugar cercano que te quede cómodo. Coordinamos día y hora por WhatsApp. SOLO POR COMPRA SEGURA.',
+  },
+];
+---
+
+<section aria-labelledby="recibis-titulo" class="border-t border-line">
+  <div class="container-page py-16 md:py-24 lg:py-32">
+    <h2 id="recibis-titulo" class="max-w-[20ch] text-section font-semibold">
+      Tres formas de recibirlo, ninguna te cuesta
+    </h2>
+
+    <ul class="mt-10 grid gap-4 md:mt-14 md:grid-cols-3 lg:mb-16">
+      {formas.map((f) => (
+        <li class="rounded-xs border border-line p-6 md:p-7">
+          <h3 class="text-xl font-semibold">{f.titulo}</h3>
+          <p class="mt-2 text-[15px] text-muted">{f.texto}</p>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mapa: fachada. El iframe de Google recién se carga al tocar "Ver mapa". -->
+    <div
+      class="relative mt-4 flex h-64 items-center justify-center overflow-hidden rounded-xs bg-surface md:h-72"
+      data-mapa
+      data-src={mapaSrc}
+    >
+      <div class="grid justify-items-center gap-3 px-6 text-center" data-mapa-fachada>
+        <Icon name="map-pin" size={28} class="text-brand" />
+        <p class="text-lg font-medium">{sitio.zona}</p>
+        <button type="button" class="btn btn-secondary mt-1" data-mapa-cargar>
+          Ver mapa
+        </button>
+        <p class="max-w-[40ch] text-[13px] text-muted">
+          Al cargar el mapa, Google puede usar cookies
+        </p>
+      </div>
+    </div>
+
+    <p class="tabular mt-6 flex items-center gap-2 text-[15px] text-muted">
+      <Icon name="clock" size={18} class="text-ink" />
+      {sitio.horario}
+    </p>
+  </div>
+</section>

@@ -1,0 +1,414 @@
+---
+import type { GetStaticPaths, ImageOutputFormat } from 'astro';
+import { render } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getProductos, getSitio, resumenProducto, type Producto } from '../../lib/data';
+import { formatPrecio, ahorro } from '../../lib/price';
+import { mensajeConsulta, whatsappUrl } from '../../lib/whatsapp';
+import {
+  SITE_NAME,
+  IMG_FORMATS,
+  IMG_FALLBACK,
+  IMG_W_THUMB,
+  IMG_W_DETALLE,
+} from '../../lib/constants';
+
+export const getStaticPaths = (async () => {
+  const productos = await getProductos();
+  return productos.map((producto) => ({
+    params: { slug: producto.id },
+    props: {
+      producto,
+      relacionados: productos
+        .filter((p) => p.id !== producto.id && p.data.categoria === producto.data.categoria)
+        .slice(0, 5),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  producto: Producto;
+  relacionados: Producto[];
+}
+
+const { producto, relacionados } = Astro.props;
+const { data } = producto;
+const r = resumenProducto(producto);
+const sitio = await getSitio();
+const { Content } = await render(producto);
+const url = new URL(r.url, Astro.site).href;
+const colorInicial = r.colores[0]!;
+
+// Miniaturas para el carrito (una por color)
+const thumbs = await Promise.all(
+  r.colores.map((c) => getImage({ src: c.fotos[0]!, width: IMG_W_THUMB, format: 'webp' })),
+);
+// Imágenes para el JSON-LD (una por color): reutiliza el ancho grande ya generado para la galería
+const ldImages = await Promise.all(
+  r.colores.map((c) =>
+    getImage({ src: c.fotos[0]!, width: IMG_W_DETALLE.at(-1)!, format: 'webp' }),
+  ),
+);
+
+const formats: ImageOutputFormat[] = [...IMG_FORMATS];
+const sizesPrincipal = '(min-width: 1400px) 700px, (min-width: 1024px) 50vw, 100vw';
+// Las miniaturas de 72px usan el ancho de 160 (el mismo que el carrito)
+const altFoto = (color: string, i: number, total: number) =>
+  `${data.nombre}, color ${color.toLowerCase()}${total > 1 ? `, foto ${i + 1} de ${total}` : ''}`;
+
+const waHref = whatsappUrl(
+  sitio.whatsapp,
+  mensajeConsulta({ nombre: data.nombre, precio: r.precioFinal, color: colorInicial.nombre, url }),
+);
+
+const tallesTexto =
+  data.talles.length > 1
+    ? `del ${Math.min(...data.talles)} al ${Math.max(...data.talles)}`
+    : `${data.talles[0]}`;
+const description = `${data.nombre}: ${r.categoriaLabel.toLowerCase()} para ${r.publicoLabel.toLowerCase()} a ${formatPrecio(r.precioFinal)}. Talles ${tallesTexto}. Modelo alternativo. Pagás al recibir en Gral. Savio o Palpalá.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: data.nombre,
+  description: producto.body?.trim() || description,
+  sku: producto.id,
+  category: r.categoriaLabel,
+  color: r.colores.map((c) => c.nombre).join(', '),
+  material: data.material,
+  image: ldImages.map((img) => new URL(img.src, Astro.site).href),
+  url,
+  offers: {
+    '@type': 'Offer',
+    url,
+    price: r.precioFinal,
+    priceCurrency: 'ARS',
+    availability: 'https://schema.org/InStock',
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: { '@type': 'Organization', name: SITE_NAME },
+  },
+};
+
+const formasDeRecibir = [
+  'Entrega en Gral. Savio: coordinamos día y hora y te lo llevamos en mano.',
+  'Punto de encuentro en Palpalá: en la Municipalidad o un lugar cercano.',
+  'Retiro con prueba en Gral. Savio: te probás los pares sin compromiso.',
+];
+---
+
+<BaseLayout
+  title={`${data.nombre} — ${r.categoriaLabel} | ${SITE_NAME}`}
+  description={description}
+  image={`/og/${producto.id}.jpg`}
+  imageAlt={`${data.nombre}, color ${colorInicial.nombre.toLowerCase()}`}
+  ogType="product"
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div
+    class="container-page pt-4 pb-20 md:pt-6 lg:pb-28"
+    data-producto
+    data-id={producto.id}
+    data-nombre={data.nombre}
+    data-categoria={r.categoriaLabel}
+    data-precio={r.precioFinal}
+    data-url={url}
+    data-wa={sitio.whatsapp}
+  >
+    <!-- Breadcrumb -->
+    <nav aria-label="Ruta" class="mb-4 md:mb-6">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+        <li>
+          <a href="/" class="hover:text-ink">
+            Inicio
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href="/catalogo" class="hover:text-ink">
+            Catálogo
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={`/catalogo?categoria=${data.categoria}`} class="hover:text-ink">
+            {r.categoriaLabel}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-ink">
+          {data.nombre}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <!-- Galería -->
+      <div class="lg:col-span-7">
+        <div class="grid gap-3 lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4">
+          <!-- Miniaturas (desktop) -->
+          <div class="hidden lg:block">
+            {r.colores.map((c, ci) => (
+              <ul
+                class="grid gap-2"
+                data-thumbs={c.slug}
+                hidden={ci !== 0}
+                aria-label={`Fotos en ${c.nombre.toLowerCase()}`}
+              >
+                {c.fotos.map((foto, i) => (
+                  <li>
+                    <button
+                      type="button"
+                      data-thumb={i}
+                      aria-current={i === 0 ? 'true' : undefined}
+                      aria-label={`Ver foto ${i + 1} de ${c.fotos.length}`}
+                      class="block aspect-4/5 w-full overflow-hidden rounded-xs border border-line bg-transparent transition-colors duration-150 hover:border-ink/40 aria-[current=true]:border-ink"
+                    >
+                      <Picture
+                        src={foto}
+                        alt=""
+                        formats={formats}
+                        fallbackFormat={IMG_FALLBACK}
+                        widths={[IMG_W_THUMB]}
+                        sizes="72px"
+                        loading={ci === 0 ? 'eager' : 'lazy'}
+                        class="size-full object-contain"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+
+          <!-- Imagen principal (comparte transition:name con la card) -->
+          <div>
+            <div
+              class="relative h-[80vh] overflow-hidden rounded-xs border border-transparent bg-transparent"
+              transition:name={`producto-${producto.id}`}
+            >
+              {r.colores.map((c, ci) => (
+                <div class="galeria absolute inset-0" data-galeria={c.slug} hidden={ci !== 0}>
+                  <div
+                    class="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    data-track
+                    tabindex="0"
+                    role="region"
+                    aria-label={`Fotos de ${data.nombre} en ${c.nombre.toLowerCase()}`}
+                  >
+                    {c.fotos.map((foto, i) => (
+                      <div class="h-full w-full shrink-0 snap-center snap-always">
+                        <Picture
+                          src={foto}
+                          alt={altFoto(c.nombre, i, c.fotos.length)}
+                          formats={formats}
+                          fallbackFormat={IMG_FALLBACK}
+                          widths={IMG_W_DETALLE}
+                          sizes={sizesPrincipal}
+                          loading={ci === 0 && i === 0 ? 'eager' : 'lazy'}
+                          fetchpriority={ci === 0 && i === 0 ? 'high' : 'auto'}
+                          class="size-full object-contain"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <!-- Puntos (mobile) -->
+            {r.colores.map((c, ci) => (
+              <div
+                class="mt-3 flex justify-center gap-1.5 lg:hidden"
+                data-dots={c.slug}
+                hidden={ci !== 0 || c.fotos.length < 2}
+                aria-hidden="true"
+              >
+                {c.fotos.map((_, i) => (
+                  <span
+                    data-dot={i}
+                    class:list={[
+                      'h-1.5 w-1.5 rounded-xs bg-line transition-colors duration-200',
+                      i === 0 && 'bg-ink',
+                    ]}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-24">
+          <p class="label-caps text-muted">
+            {r.categoriaLabel} · {r.publicoLabel}
+          </p>
+          <h1 class="mt-2 text-[2rem] leading-[1.1] font-semibold md:text-[2.25rem]">
+            {data.nombre}
+          </h1>
+
+          <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p class="tabular text-[1.75rem] leading-none font-semibold">
+              <span class="sr-only">Precio: </span>
+              {formatPrecio(r.precioFinal)}
+            </p>
+            {data.descuento > 0 && (
+              <>
+                <s class="tabular text-[15px] text-muted">
+                  <span class="sr-only">Antes: </span>
+                  {formatPrecio(data.precio)}
+                </s>
+                <span class="tabular rounded-xs border border-line bg-violeta-50 px-1.5 py-0.5 text-[12px] font-semibold text-violeta-700">
+                  -{data.descuento}%
+                </span>
+                <p class="tabular w-full text-sm text-violeta-700">
+                  Ahorrás {formatPrecio(ahorro(data.precio, data.descuento))}
+                </p>
+              </>
+            )}
+          </div>
+
+          <form class="mt-8 grid gap-7" data-form-producto novalidate>
+            <!-- Color -->
+            <fieldset>
+              <legend class="text-[15px]">
+                Color:{' '}
+                <span class="font-medium" data-color-nombre>
+                  {colorInicial.nombre}
+                </span>
+              </legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                {r.colores.map((c, ci) => (
+                  <label class="relative cursor-pointer" title={c.nombre}>
+                    <input
+                      type="radio"
+                      name="color"
+                      value={c.slug}
+                      data-nombre={c.nombre}
+                      data-thumb={thumbs[ci]!.src}
+                      checked={ci === 0}
+                      class="peer sr-only"
+                    />
+                    <span class="sr-only">{c.nombre}</span>
+                    <span
+                      aria-hidden="true"
+                      class="block size-7 rounded-xs border border-ink/15 ring-offset-2 ring-offset-white transition-shadow duration-150 peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-brand"
+                      style={`background-color: ${c.hex}`}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <!-- Talle -->
+            <fieldset data-grupo-talle aria-describedby="talle-error" class="group">
+              <div class="flex items-center justify-between">
+                <legend class="text-[15px]">
+                  Talle<span class="sr-only"> (solo los disponibles)</span>
+                </legend>
+                <button
+                  type="button"
+                  data-open-dialog="guia-talles"
+                  aria-haspopup="dialog"
+                  class="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:decoration-ink"
+                >
+                  <Icon name="ruler" size={16} />
+                  Guía de talles
+                </button>
+              </div>
+              <div class="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-6" data-talles>
+                {data.talles.map((t) => (
+                  <label class="cursor-pointer">
+                    <input type="radio" name="talle" value={t} class="peer sr-only" />
+                    <span class="tabular flex h-11 items-center justify-center rounded-xs border border-line text-[15px] transition-colors duration-150 group-data-error:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink">
+                      {t}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p
+                id="talle-error"
+                class="mt-2 hidden items-center gap-1.5 text-sm font-medium text-ink"
+                data-talle-error
+                role="alert"
+              ></p>
+            </fieldset>
+
+            <div class="grid gap-3">
+              <button type="submit" class="btn btn-primary w-full">
+                Agregar al pedido
+              </button>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener"
+                class="btn btn-secondary w-full"
+                data-wa-consulta
+                data-wa-origen="detalle"
+              >
+                <Icon name="whatsapp" size={18} />
+                Consultar por WhatsApp
+              </a>
+            </div>
+          </form>
+
+          <p class="mt-5 flex items-start gap-2.5 text-sm text-muted">
+            <Icon name="wallet" size={18} class="mt-px text-ink" />
+            Pagás al recibir · Entrega sin costo en Gral. Savio o punto de encuentro
+          </p>
+
+          <!-- Detalles -->
+          <dl class="mt-8 border-t border-line text-[15px]">
+            <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
+              <dt class="font-medium">Material</dt>
+              <dd class="text-muted">{data.material}</dd>
+            </div>
+            <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
+              <dt class="font-medium">Descripción</dt>
+              <dd class="descripcion grid gap-3 text-muted">
+                <Content />
+              </dd>
+            </div>
+            <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
+              <dt class="font-medium">Cómo lo recibís</dt>
+              <dd>
+                <ul class="grid gap-1.5 text-muted">
+                  {formasDeRecibir.map((f) => (
+                    <li>{f}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section aria-labelledby="relacionados-titulo" class="mt-20 lg:mt-28">
+        <h2 id="relacionados-titulo" class="text-section font-semibold">
+          También te puede gustar
+        </h2>
+        <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {relacionados.map((p) => (
+            <ProductCard producto={p} />
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  <script>
+    import { initProducto } from '../../scripts/producto';
+    document.addEventListener('astro:page-load', initProducto);
+  </script>
+</BaseLayout>
+
+<style>
+  .galeria {
+    transition: opacity 200ms ease;
+  }
+</style>

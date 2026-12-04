@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Categorias from '../components/home/Categorias.astro';
+import Destacados from '../components/home/Destacados.astro';
+import Transparencia from '../components/home/Transparencia.astro';
+import ComoRecibis from '../components/home/ComoRecibis.astro';
+import TallesResumen from '../components/home/TallesResumen.astro';
+import Preguntas from '../components/home/Preguntas.astro';
+import StoreJsonLd from '../components/StoreJsonLd.astro';
+import { getProductos, getDestacados } from '../lib/data';
+
+const productos = await getProductos();
+const destacados = await getDestacados(10);
+---
+
+<BaseLayout
+  title="Three Queens Calzados | Calzado en Palpalá, Jujuy"
+  description="Zapatillas, zapatos, botas, borcegos y sandalias del 34 al 44 en Palpalá y Gral. Savio, Jujuy. Modelos alternativos con precio publicado. Pagás al recibir."
+>
+  <StoreJsonLd slot="head" />
+  <Hero />
+  <Categorias productos={productos} />
+  <Destacados destacados={destacados} total={productos.length} />
+  <!-- <Transparencia /> -->
+  <ComoRecibis />
+  <TallesResumen />
+  <Preguntas />
+
+  <script>
+    import { initHero, destroyHero } from '../scripts/hero';
+
+    function initMapa() {
+      const mapa = document.querySelector<HTMLElement>('[data-mapa]');
+      const boton = mapa?.querySelector<HTMLButtonElement>('[data-mapa-cargar]');
+      if (!mapa || !boton) return;
+      boton.addEventListener(
+        'click',
+        () => {
+          const iframe = document.createElement('iframe');
+          iframe.src = mapa.dataset.src!;
+          iframe.title = 'Mapa de la zona de General Savio, Palpalá';
+          iframe.loading = 'lazy';
+          iframe.referrerPolicy = 'no-referrer-when-downgrade';
+          iframe.className = 'absolute inset-0 size-full border-0';
+          mapa.replaceChildren(iframe);
+          iframe.focus();
+        },
+        { once: true },
+      );
+    }
+
+    document.addEventListener('astro:page-load', () => {
+      initHero();
+      initMapa();
+    });
+    document.addEventListener('astro:before-swap', destroyHero);
+  </script>
+</BaseLayout>

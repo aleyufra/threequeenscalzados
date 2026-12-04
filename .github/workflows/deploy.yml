@@ -1,0 +1,67 @@
+# Construye el sitio en GitHub Actions y lo sube a Cloudflare Workers (archivos estáticos).
+#
+# Por qué así: si Cloudflare construye desde Git, hace un build por cada commit y el plan gratis
+# tiene un cupo mensual. Cada guardado del CMS es un commit, así que cambiar 30 precios gastaría 30.
+# Acá el build lo hace GitHub (gratis e ilimitado en repos públicos) y Cloudflare solo recibe el
+# resultado. Además se agrupan las ediciones: cada run espera unos minutos y se cancela si llega un
+# commit más nuevo, así que 30 guardados seguidos terminan en un único deploy.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow" para publicar al instante, sin esperar
+
+# Un solo deploy a la vez; un commit nuevo cancela el run anterior (incluso si está esperando)
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Agrupación de ediciones: si en este rato llega otro commit, este run se cancela acá
+      # y no gasta nada más. Al publicar a mano no hace falta esperar.
+      - name: Esperar por más ediciones
+        if: github.event_name == 'push'
+        run: sleep 240
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # toma la versión de "packageManager" en package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # Las imágenes ya procesadas se guardan entre builds: solo se procesan las fotos nuevas
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ runner.os }}-${{ hashFiles('src/content/productos/**') }}
+          restore-keys: astro-assets-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+        run: |
+          # Variable sin cargar llega vacía; astro.config usa "??" y una cadena vacía no cuenta como falta
+          [ -n "$SITE_URL" ] || unset SITE_URL
+          pnpm build
+
+      - name: Subir a Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy # usa wrangler.jsonc
