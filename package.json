@@ -13,7 +13,6 @@
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
-    "exportar": "node scripts/exportar-csv.mjs",
     "brand:assets": "node scripts/generate-brand-assets.mjs",
     "astro": "astro"
   },

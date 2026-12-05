@@ -67,29 +67,20 @@ scripts/              Generadores de favicon/OG y de productos de ejemplo
 
 ## 2. Repositorio en GitHub y publicación en Cloudflare
 
-### 2.1 Crear el repositorio en la cuenta de la clienta
+### 2.1 Repositorio
 
-Lo ideal es que el repositorio quede **en la cuenta de GitHub de la clienta**, así el sitio y el CMS
-son de ella.
+El repositorio es **público** y está en la cuenta
+[`aleyufra`](https://github.com/aleyufra/threequeenscalzados). No contiene secretos: el token de
+Cloudflare está en los secrets de GitHub Actions y el token del CMS queda solo en el navegador de
+quien lo usa. Al ser público, los minutos de GitHub Actions son ilimitados.
 
-**Opción A: crearlo directamente en su cuenta**
+**Si más adelante pasa a otra cuenta** (por ejemplo la de la clienta): en el repositorio →
+**Settings** → **General** → **Danger Zone** → **Transfer ownership**. Después:
 
-1. Entrá a GitHub con la cuenta de la clienta → **New repository**.
-2. Nombre: `three-queens`. Elegí **Private**. No agregues README ni .gitignore.
-3. En la carpeta del proyecto:
-
-   ```bash
-   git remote add origin https://github.com/USUARIO/three-queens.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-**Opción B: transferirlo** si lo creaste en tu cuenta: en el repositorio → **Settings** →
-**General** → **Danger Zone** → **Transfer ownership** → escribí el usuario de la clienta. Ella
-tiene que aceptar la transferencia por email.
-
-Después, en `public/admin/config.yml`, cambiá `repo: USUARIO/three-queens` por el usuario real y
-subí el cambio.
+- En `public/admin/config.yml`, cambiá `repo: aleyufra/threequeenscalzados` por el nuevo
+  `usuario/repositorio` y subí el cambio.
+- Revisá que los secrets y variables de Actions sigan cargados (sección 2.2).
+- Creá un token nuevo para el CMS con la cuenta nueva (sección 3).
 
 ### 2.2 Publicar en Cloudflare Workers (build en GitHub Actions)
 
@@ -103,8 +94,10 @@ builds. Con GitHub Actions el build es gratis (ilimitado en repos públicos) y, 
 ediciones se agrupan**: cada run espera 4 minutos y se cancela si llega otro commit. 30 guardados
 seguidos terminan en **un solo deploy**, unos 5 minutos después del último.
 
-Se configura una sola vez (no hace falta crear nada en el panel: el Worker `threequeens` se crea
-solo en el primer deploy):
+**Estado: configurado y funcionando.** Los secrets ya están cargados en GitHub y el deploy se probó
+con éxito. Los pasos quedan como referencia por si hay que repetirlos (token vencido, otra cuenta).
+No hace falta crear nada en el panel de Cloudflare: el Worker `threequeens` se crea solo en el
+primer deploy.
 
 1. **Token de Cloudflare.** Tu perfil → **Profile** → **API Tokens** → **Create Token** →
    plantilla **Edit Cloudflare Workers** → **Use template** → en **Account Resources** elegí tu
@@ -151,8 +144,8 @@ limitado a este único repositorio**. No hace falta ningún servidor de login.
    - **Token name**: `CMS Three Queens`
    - **Expiration**: el máximo que permita (por ejemplo 1 año). **Anotá la fecha de vencimiento en
      el calendario**: unos días antes hay que crear uno nuevo. GitHub también avisa por email.
-   - **Resource owner**: la cuenta de la clienta.
-   - **Repository access**: **Only select repositories** → `three-queens`.
+   - **Resource owner**: la cuenta dueña del repositorio (hoy `aleyufra`).
+   - **Repository access**: **Only select repositories** → `threequeenscalzados`.
    - **Permissions** → **Repository permissions** → **Contents**: **Read and write**.
      (**Metadata: Read-only** se agrega solo.)
 3. **Generate token** y copiá el token (empieza con `github_pat_…`). **Se muestra una sola vez.**
@@ -287,8 +280,6 @@ colores y 3 fotos desde la interfaz de Sveltia y corriendo `pnpm build`.
 
 Lo que falta definir o completar (en el sitio aparece como `PENDIENTE`):
 
-- [ ] **Cloudflare**: crear el token y cargar los secrets
-      `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en GitHub (sección 2.2).
 - [ ] **URLs de Facebook e Instagram**: `/admin` → Ajustes (hoy apuntan a `…/PENDIENTE`).
 - [ ] **ID de Google Analytics 4**: variable `PUBLIC_GA_ID` en GitHub (sección 5).
 - [ ] **Correo de contacto** en `/privacidad`.
