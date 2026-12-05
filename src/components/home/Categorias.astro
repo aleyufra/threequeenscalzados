@@ -25,9 +25,9 @@ const categorias = CATEGORIAS.map((c) => {
 ---
 
 <section aria-labelledby="categorias-titulo" class="container-page py-16 md:py-24 lg:py-32">
-  <!-- <h2 id="categorias-titulo" class="text-section font-semibold">
-    Elegí por tipo
-  </h2> -->
+  <h2 id="categorias-titulo" class="text-section font-semibold">
+    Elegí por categoría
+  </h2>
   <ul class="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-5 md:gap-4">
     {categorias.map((c, i) => (
       <li class:list={[i === categorias.length - 1 && 'col-span-2 md:col-span-1']}>

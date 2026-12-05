@@ -1,5 +1,5 @@
 // Intro y parallax del hero (solo en el inicio). GSAP se importa únicamente acá.
-// La revelación de la foto la hace CSS (para no retrasar el LCP); esta línea de tiempo
+// El acercamiento de la foto lo hace CSS (para no retrasar el LCP); esta línea de tiempo
 // se sincroniza con el progreso de esa animación por si GSAP llega tarde.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -33,43 +33,30 @@ export function initHero() {
     frase(hero, modo === 'full' ? 1.0 : 0.15);
     parallax(hero);
   }, hero);
-
-  try {
-    sessionStorage.setItem('tq-intro', '1');
-  } catch {
-    // sin sessionStorage: la próxima vez se vuelve a ver la intro
-  }
 }
 
 function intro(hero: HTMLElement) {
-  const crown = hero.querySelector('.logo-crown');
-  const wordmark = hero.querySelector('.logo-wordmark');
-  const script = hero.querySelector('.logo-script');
+  const logo = hero.querySelector('.hero-logo');
   const botones = hero.querySelectorAll('.hero-btn');
   const ease = 'expo.out';
 
   const tl = gsap.timeline({ defaults: { ease } });
+  // Logo: barrido de izquierda a derecha (el borde derecho del recorte se corre hasta el final).
+  // Mismos 4 valores en ambos extremos para que GSAP interpole el inset.
   tl.fromTo(
-    crown,
-    { opacity: 0, y: -24, rotation: -4, transformOrigin: '50% 100%' },
-    { opacity: 1, y: 0, rotation: 0, duration: 0.7 },
-    0.22,
+    logo,
+    { clipPath: 'inset(-10% 100% -10% -10%)' },
+    { clipPath: 'inset(-10% -10% -10% -10%)', duration: 1, ease: 'power3.inOut' },
+    0.25,
   )
-    .fromTo(wordmark, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6 }, 0.42)
-    .fromTo(
-      script,
-      { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power2.inOut' },
-      0.58,
-    )
-    .fromTo(botones, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.9)
+    .fromTo(botones, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 1.0)
     .fromTo('.hero-controles', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1.6);
   // Sin clearProps al final: el CSS deja estos elementos en opacity 0 hasta la red de
   // seguridad (2.6s), así que el estado final tiene que quedar inline.
 
-  // Sincronizar con la revelación CSS de la foto (que empezó en el primer paint)
-  const foto = hero.querySelector<HTMLElement>('.hero-foto');
-  const animCSS = foto?.getAnimations()[0];
+  // Sincronizar con el acercamiento CSS de la foto (que empezó en el primer paint)
+  const zoom = hero.querySelector<HTMLElement>('.hero-zoom');
+  const animCSS = zoom?.getAnimations()[0];
   const transcurrido = typeof animCSS?.currentTime === 'number' ? animCSS.currentTime / 1000 : 0;
   if (transcurrido > 0) tl.seek(Math.min(transcurrido, tl.duration()));
 }
