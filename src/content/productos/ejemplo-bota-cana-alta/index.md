@@ -1,10 +1,17 @@
 ---
 nombre: Bota Caña Alta
 categoria: botas
-publico: [mujer]
+publico:
+  - mujer
 precio: 75000
 descuento: 20
-talles: [35, 36, 37, 38, 39, 40]
+talles:
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
 colores:
   - nombre: Negro
     hex: '#121418'
@@ -16,7 +23,7 @@ colores:
       - crema-1.jpg
       - crema-2.jpg
 material: Cuero sintético con cierre lateral. Taco de 7 cm.
-destacado: true
+destacado: false
 nuevo: false
 fecha: 2026-11-10
 borrador: false
